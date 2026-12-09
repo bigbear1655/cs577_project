@@ -1,0 +1,156 @@
+{
+ "generated": "2026-12-01",
+ "source": "핸드헬드_최종_어셈블리_손잡이반전_VR클램프.iam (user-finalised fingertips/camera + PICO form-fit clamp)",
+ "in_use_pose": "device held with CAD +Y down: up=-Y, operator left=+Z (thumb, L_*), right=-Z (index, R_*)",
+ "counts_per_rev": 14400,
+ "pinion_pitch_radius_m": 0.008,
+ "encoders": [
+  {
+   "id": 1,
+   "name": "grasp",
+   "label": "평행 grasping",
+   "pins": [
+    20,
+    21
+   ],
+   "joint": "grasp"
+  },
+  {
+   "id": 2,
+   "name": "vertical",
+   "label": "수직 rotation",
+   "pins": [
+    2,
+    3
+   ],
+   "joint": "vertical"
+  },
+  {
+   "id": 3,
+   "name": "left",
+   "label": "왼쪽(엄지) 앞뒤 · +Z 피니언",
+   "pins": [
+    0,
+    1
+   ],
+   "joint": "L_tip"
+  },
+  {
+   "id": 4,
+   "name": "right",
+   "label": "오른쪽(검지) 앞뒤 · −Z 피니언",
+   "pins": [
+    22,
+    23
+   ],
+   "joint": "R_tip"
+  }
+ ],
+ "vr_controller": {
+  "link": "vr_controller",
+  "parent": "base_link",
+  "xyz_m": [
+   -0.064951,
+   0.026713,
+   0.199223
+  ],
+  "rpy": [
+   0.0,
+   -1.5707963,
+   0.0
+  ],
+  "R_base_controller": [
+   [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ]
+  ],
+  "note": "pose of the Pico4uController.stl frame in base_link; base_link pose = controller pose * inverse(this)"
+ },
+ "robot_motors": [
+  {
+   "id": 1,
+   "joint": "grasp",
+   "cw": "열림",
+   "sign": 1
+  },
+  {
+   "id": 2,
+   "joint": "vertical",
+   "cw": "오른쪽 손가락 올림",
+   "sign": 1
+  },
+  {
+   "id": 3,
+   "joint": "L_tip",
+   "cw": "왼쪽 내밀기",
+   "sign": -1
+  },
+  {
+   "id": 4,
+   "joint": "R_tip",
+   "cw": "오른쪽 당기기 (CCW = 내밀기)",
+   "sign": 1
+  }
+ ],
+ "passive": [
+  "L_yaw",
+  "L_pitch",
+  "R_yaw",
+  "R_pitch"
+ ],
+ "limits": {
+  "grasp": [
+   -0.04,
+   0.002
+  ],
+  "vertical": [
+   -0.014,
+   0.016
+  ],
+  "tip": [
+   -0.015,
+   0.03
+  ],
+  "yaw": [
+   -1.5707963267948966,
+   0.7853981633974483
+  ],
+  "pitch": [
+   -0.7853981633974483,
+   0.6108652381980153
+  ]
+ },
+ "masses_g": {
+  "base_link": 482.0,
+  "grasp_pinion": 1.3,
+  "vertical_pinion": 2.0,
+  "L_grasp_rack": 33.2,
+  "R_grasp_rack": 33.2,
+  "L_vertical_rack": 28.3,
+  "R_vertical_rack": 28.4,
+  "L_hand": 39.8,
+  "R_hand": 39.8,
+  "L_tip_pinion": 1.1,
+  "R_tip_pinion": 1.1,
+  "L_tip": 24.8,
+  "R_tip": 24.8,
+  "L_yoke": 6.3,
+  "R_yoke": 6.3,
+  "L_plate": 5.1,
+  "R_plate": 4.9,
+  "vr_controller": 150.0
+ },
+ "printed_density_g_cm3": 0.747
+}

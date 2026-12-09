@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핸드헬드 그리퍼 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #15171c; --panel: #1d2027; --panel2: #252932; --line: #333845; --text: #e6e8ec; --muted: #9aa1ad;
+    --accent: #4f8cf7; --ok: #34c58a; --warn: #f2b33d; --bad: #ef5b5b;
+    font-family: 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif; font-size: 13px; color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  body { display: grid; grid-template-columns: 1fr 400px; grid-template-rows: 44px 1fr; height: 100vh; overflow: hidden; }
+  header { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  .pill { padding: 2px 9px; border-radius: 10px; font-size: 12px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+  .pill.on { color: #0d1a12; background: var(--ok); border-color: var(--ok); }
+  .pill.demo { color: #1d1606; background: var(--warn); border-color: var(--warn); }
+  .pill.wait { color: var(--warn); border-color: var(--warn); }
+  header .stat { color: var(--muted); font-variant-numeric: tabular-nums; }
+  header .grow { flex: 1; }
+  #view { position: relative; min-width: 0; min-height: 0; }
+  #view canvas.three { display: block; width: 100%; height: 100%; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+  #views { position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; }
+  #chartBox { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 150px; background: rgba(21,23,28,.82); border: 1px solid var(--line); border-radius: 8px; }
+  #chart { width: 100%; height: 100%; display: block; }
+  aside { overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); }
+  section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  section h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px; letter-spacing: .02em; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #4a5160; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.rec { background: var(--bad); border-color: var(--bad); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 6px; }
+  label.chk { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+  #log { margin-top: 8px; height: 64px; overflow-y: auto; font: 11px/1.4 Consolas, monospace; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 4px 6px; white-space: pre-wrap; }
+  .enc { display: grid; grid-template-columns: 10px 1fr auto; gap: 2px 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .enc:first-of-type { border-top: 0; }
+  .enc .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; }
+  .enc .name { font-weight: 600; }
+  .enc .name small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .enc .val { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; }
+  .enc .val.out { color: var(--bad); }
+  .enc .meta { grid-column: 2 / 4; display: flex; gap: 10px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .enc .ctl { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; }
+  .enc input[type=range] { flex: 1; }
+  .enc input[type=number] { width: 64px; }
+  input[type=number], select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; }
+  input[type=range] { accent-color: var(--accent); }
+  .pas { display: grid; grid-template-columns: 70px 1fr 48px; gap: 4px 8px; align-items: center; }
+  .pas span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
+  table.motor { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.motor td { padding: 2px 0; }
+  table.motor td:last-child { text-align: right; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 44px 55vh auto; overflow: auto; height: auto; }
+    header { grid-column: 1; }
+    aside { border-left: 0; overflow: visible; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>핸드헬드 그리퍼 시뮬레이터</h1>
+  <span id="srcPill" class="pill">수동</span>
+  <a href="compare.html" class="pill" style="text-decoration:none;color:var(--text)">로봇·핸드헬드 손끝 비교 →</a>
+  <span class="grow"></span>
+  <span class="stat" id="rateStat">–</span>
+</header>
+
+<div id="view">
+  <div id="loading">모델 불러오는 중…</div>
+  <div id="views">
+    <button data-view="iso">ISO</button><button data-view="op">조작자</button><button data-view="front">정면</button>
+    <button data-view="side">오른쪽</button><button data-view="top">위</button><button data-view="under">아래</button>
+  </div>
+  <div id="chartBox"><canvas id="chart"></canvas></div>
+</div>
+
+<aside>
+  <section>
+    <h2>TEENSY 연결</h2>
+    <div class="row">
+      <button id="btnConnect" class="primary">Teensy 연결</button>
+      <button id="btnDisconnect" disabled>연결 끊기</button>
+      <button id="btnDemo">데모</button>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="teensyOnly"> Teensy 포트만 보기</label>
+      <label class="chk">출력 <select id="rate"><option>100</option><option>200</option><option selected>500</option><option>1000</option></select> Hz</label>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <section>
+    <h2>엔코더 → 관절 (mm, 피니언 피치 반경 기준)</h2>
+    <div id="encList"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnZero">지금 자세 = 영점</button>
+      <button id="btnHwZero" disabled>Teensy 카운터 0</button>
+    </div>
+    <p class="note">영점: 손을 <b>영점값</b> 자세에 두고 누르세요. 기본 영점값 0 = CAD 기준 자세(손가락 거의 닫힘, 수평, 손끝 기본 위치). 움직임이 반대로 보이면 그 엔코더의 <b>반전</b>을 켜세요.</p>
+  </section>
+
+  <section>
+    <h2>손끝 짐벌 (엔코더 없음, 수동)</h2>
+    <div class="pas" id="pasList"></div>
+    <div class="row" style="margin-top:6px"><button id="btnPasZero">짐벌 0°</button></div>
+  </section>
+
+  <section>
+    <h2>로봇 그리퍼 모터 환산 (CCW +, 같은 8 mm 피니언 가정)</h2>
+    <table class="motor" id="motorTbl"></table>
+    <p class="note">ID1 CW = 열림, ID2 CW = 오른쪽 올림, ID3(왼쪽) CW = 내밀기, ID4(오른쪽) CCW = 내밀기 기준입니다.</p>
+  </section>
+
+  <section>
+    <h2>기록</h2>
+    <div class="row">
+      <button id="btnRec">기록 시작</button>
+      <button id="btnSync" disabled>Sync LED</button>
+      <span class="stat" id="recStat"></span>
+    </div>
+    <p class="note">기록을 멈추면 CSV(호스트 시각, Teensy 시각, 원 카운트, 관절 mm, 모터 각)를 내려받습니다. Sync LED는 Teensy 13번 LED를 0.1초 켜고 CSV에 표시를 남깁니다.</p>
+  </section>
+
+  <section>
+    <h2>보기</h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" data-show="handle" checked> 손잡이·slider·카메라 마운트·VR 클램프</label>
+      <label class="chk"><input type="checkbox" data-show="gopro" checked> GoPro</label>
+      <label class="chk"><input type="checkbox" data-show="controller" checked> VR 컨트롤러</label>
+      <label class="chk"><input type="checkbox" data-show="motor" checked> XC-430</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>설정</h2>
+    <div class="kv">
+      <span>90°당 카운트</span><input type="number" id="per90" step="1" min="1">
+      <span>피니언 피치 반경 (mm)</span><input type="number" id="rmm" step="0.01" min="0.1">
+    </div>
+    <p class="note" id="mmPerCount"></p>
+  </section>
+</aside>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

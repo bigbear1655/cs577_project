@@ -1,0 +1,259 @@
+<?xml version="1.0"?>
+<!-- Motor-driven parallel gripper (robot side), generated 2026-12-01 (re-extracted after the 21:17 save, GoPro + mount added) from Inventor 평행 그리퍼_최종파일/평행그리퍼어셈블리_최종.iam (read-only).
+     ZERO POSE = the assembly pose as it was open in Inventor on 2026-12-01 (user: "current pose is initial"); no re-posing.
+     base_link = Inventor frame: +X forward (finger direction), +Y up, +Z robot right (seen from behind); metres.
+     robot_gripper_root = REP-103 (x forward, y left, z up).
+     Joint names / signs are the same as the 11/11 robot_gripper.urdf and handheld_gripper.urdf.
+     motor1..4 = Dynamixel output angles (rad, CCW+ seen from the horn) as mimic joints: ID1 XC430 grasp, ID2 XC430 vertical,
+     ID3 XL330 left tip, ID4 XL330 right tip; pitch radius 8 mm: motor_rad = joint_m * rad_per_m (sign from CAD geometry).
+     Masses: printed parts 0.747 g/cm3, rails/blocks steel, XC430 65 g, XL330 18 g, GoPro HERO10 153 g on base_link (horn share goes to the pinion link).
+     XC-430_idle:2 (grasp motor) is hidden in the asm but included; XC-430_idle:4 (hidden duplicate of idle:1) is left out. -->
+<robot name="robot_gripper">
+  <material name="metal"><color rgba="0.74 0.76 0.79 1"/></material>
+  <material name="motor"><color rgba="0.16 0.16 0.18 1"/></material>
+  <material name="gopro"><color rgba="0.1 0.1 0.11 1"/></material>
+  <material name="base_link_printed"><color rgba="0.62 0.64 0.67 1"/></material>
+  <material name="grasp_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="vertical_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="L_grasp_rack_printed"><color rgba="0.23 0.48 0.85 1"/></material>
+  <material name="R_grasp_rack_printed"><color rgba="0.23 0.48 0.85 1"/></material>
+  <material name="L_vertical_rack_printed"><color rgba="0.18 0.66 0.55 1"/></material>
+  <material name="R_vertical_rack_printed"><color rgba="0.18 0.66 0.55 1"/></material>
+  <material name="L_hand_printed"><color rgba="0.55 0.42 0.82 1"/></material>
+  <material name="R_hand_printed"><color rgba="0.55 0.42 0.82 1"/></material>
+  <material name="L_tip_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="R_tip_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="L_tip_printed"><color rgba="0.93 0.55 0.22 1"/></material>
+  <material name="R_tip_printed"><color rgba="0.93 0.55 0.22 1"/></material>
+  <link name="robot_gripper_root"/>
+  <joint name="root_to_gripper" type="fixed"><parent link="robot_gripper_root"/><child link="base_link"/><origin xyz="0 0 0" rpy="1.5707963 0 0"/></joint>
+  <link name="base_link">
+    <!-- CAM_GoPro_mount_MIR:1, REF_GoPro_HERO10_dummy:1, XC-430_idle:1, XC-430_idle:2, base:1, block:5, block:6, block:7, block:8, block_long:1, block_long:2, block_long:3, block_long:4 -->
+    <inertial><origin xyz="-0.028532 0.06966 0.102784" rpy="0 0 0"/><mass value="0.38635"/>
+      <inertia ixx="8.6886e-04" ixy="-1.0988e-04" ixz="3.0675e-06" iyy="3.3919e-04" iyz="-7.2371e-05" izz="7.4917e-04"/></inertial>
+    <visual name="base_link__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__printed.stl"/></geometry><material name="base_link_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__printed.stl"/></geometry></collision>
+    <visual name="base_link__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__metal.stl"/></geometry></collision>
+    <visual name="base_link__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__motor.stl"/></geometry></collision>
+  </link>
+  <link name="grasp_pinion">
+    <!-- XC-430_idle:2 (horn), 기어_평행잡기_MIR:1 -->
+    <inertial><origin xyz="0.004231 0 0.000001" rpy="0 0 0"/><mass value="0.00359"/>
+      <inertia ixx="1.5880e-07" ixy="-9.4698e-13" ixz="4.4260e-12" iyy="1.9286e-07" iyz="-5.3105e-13" izz="1.9306e-07"/></inertial>
+    <visual name="grasp_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/grasp_pinion__printed.stl"/></geometry><material name="grasp_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/grasp_pinion__printed.stl"/></geometry></collision>
+    <visual name="grasp_pinion__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/grasp_pinion__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/grasp_pinion__motor.stl"/></geometry></collision>
+  </link>
+  <link name="vertical_pinion">
+    <!-- XC-430_idle:1 (horn), 기어_수직이동_1:1, 기어_수직이동_2:1 -->
+    <inertial><origin xyz="0.012286 0.000034 -0.000001" rpy="0 0 0"/><mass value="0.00487"/>
+      <inertia ixx="1.7945e-07" ixy="2.1592e-09" ixz="2.0411e-11" iyy="1.0675e-06" iyz="-3.6477e-12" izz="1.0678e-06"/></inertial>
+    <visual name="vertical_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/vertical_pinion__printed.stl"/></geometry><material name="vertical_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/vertical_pinion__printed.stl"/></geometry></collision>
+    <visual name="vertical_pinion__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/vertical_pinion__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/vertical_pinion__motor.stl"/></geometry></collision>
+  </link>
+  <link name="L_grasp_rack">
+    <!-- gripfinger_long:2, rail:4, rail_100:2 -->
+    <inertial><origin xyz="0.002918 -0.009371 -0.017824" rpy="0 0 0"/><mass value="0.03320"/>
+      <inertia ixx="5.1952e-05" ixy="-1.3927e-06" ixz="5.2996e-06" iyy="4.6678e-05" iyz="6.3730e-06" izz="7.8744e-06"/></inertial>
+    <visual name="L_grasp_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_grasp_rack__printed.stl"/></geometry><material name="L_grasp_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_grasp_rack__printed.stl"/></geometry></collision>
+    <visual name="L_grasp_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_grasp_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_grasp_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_grasp_rack">
+    <!-- gripfinger_long:1, rail:3, rail_100:1 -->
+    <inertial><origin xyz="0.002907 0.009364 0.017816" rpy="0 0 0"/><mass value="0.03320"/>
+      <inertia ixx="5.1952e-05" ixy="1.3892e-06" ixz="-5.2871e-06" iyy="4.6672e-05" iyz="6.3730e-06" izz="7.8685e-06"/></inertial>
+    <visual name="R_grasp_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_grasp_rack__printed.stl"/></geometry><material name="R_grasp_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_grasp_rack__printed.stl"/></geometry></collision>
+    <visual name="R_grasp_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_grasp_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_grasp_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_vertical_rack">
+    <!-- rail:1, rail:5, rollfinger_MIR_small:1 -->
+    <inertial><origin xyz="0.000232 0.000002 0.005265" rpy="0 0 0"/><mass value="0.02843"/>
+      <inertia ixx="1.4053e-05" ixy="-1.1286e-11" ixz="1.8434e-06" iyy="9.3152e-06" iyz="-3.0086e-10" izz="7.9473e-06"/></inertial>
+    <visual name="L_vertical_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_vertical_rack__printed.stl"/></geometry><material name="L_vertical_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_vertical_rack__printed.stl"/></geometry></collision>
+    <visual name="L_vertical_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_vertical_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_vertical_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_vertical_rack">
+    <!-- rail:2, rail:6, rollfinger_MIR_small_2:1 -->
+    <inertial><origin xyz="0.000238 0.000001 -0.005444" rpy="0 0 0"/><mass value="0.02831"/>
+      <inertia ixx="1.4091e-05" ixy="1.1084e-11" ixz="-1.8897e-06" iyy="9.4163e-06" iyz="-2.9746e-10" izz="7.8717e-06"/></inertial>
+    <visual name="R_vertical_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_vertical_rack__printed.stl"/></geometry><material name="R_vertical_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_vertical_rack__printed.stl"/></geometry></collision>
+    <visual name="R_vertical_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_vertical_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_vertical_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_hand">
+    <!-- XL,XC-330:3, block:1, block:4, gripper_hand_small_MIR:1, rail_35:2 -->
+    <inertial><origin xyz="0.000908 -0.000921 -0.003571" rpy="0 0 0"/><mass value="0.05460"/>
+      <inertia ixx="1.2611e-05" ixy="-9.9448e-08" ixz="-1.0479e-07" iyy="3.2869e-05" iyz="-9.5503e-09" izz="2.6626e-05"/></inertial>
+    <visual name="L_hand__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__printed.stl"/></geometry><material name="L_hand_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__printed.stl"/></geometry></collision>
+    <visual name="L_hand__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__metal.stl"/></geometry></collision>
+    <visual name="L_hand__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_hand__motor.stl"/></geometry></collision>
+  </link>
+  <link name="R_hand">
+    <!-- XL,XC-330:1, block:2, block:3, gripper_hand_small:1, rail_35:1 -->
+    <inertial><origin xyz="0.000913 -0.000918 0.003563" rpy="0 0 0"/><mass value="0.05460"/>
+      <inertia ixx="1.2611e-05" ixy="-1.0064e-07" ixz="1.0479e-07" iyy="3.2869e-05" iyz="9.0064e-09" izz="2.6626e-05"/></inertial>
+    <visual name="R_hand__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__printed.stl"/></geometry><material name="R_hand_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__printed.stl"/></geometry></collision>
+    <visual name="R_hand__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__metal.stl"/></geometry></collision>
+    <visual name="R_hand__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_hand__motor.stl"/></geometry></collision>
+  </link>
+  <link name="L_tip_pinion">
+    <!-- XL,XC-330:3 (horn), gear:2 -->
+    <inertial><origin xyz="-0.000002 0 0.005888" rpy="0 0 0"/><mass value="0.00166"/>
+      <inertia ixx="4.3973e-08" ixy="5.4262e-15" ixz="-1.1034e-11" iyy="4.3942e-08" iyz="1.7672e-13" izz="5.1849e-08"/></inertial>
+    <visual name="L_tip_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip_pinion__printed.stl"/></geometry><material name="L_tip_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip_pinion__printed.stl"/></geometry></collision>
+    <visual name="L_tip_pinion__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip_pinion__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip_pinion__motor.stl"/></geometry></collision>
+  </link>
+  <link name="R_tip_pinion">
+    <!-- XL,XC-330:1 (horn), gear_MIR:1 -->
+    <inertial><origin xyz="-0.000002 0 -0.005886" rpy="0 0 0"/><mass value="0.00166"/>
+      <inertia ixx="4.3936e-08" ixy="-2.4528e-14" ixz="1.1029e-11" iyy="4.3906e-08" iyz="1.8698e-13" izz="5.1795e-08"/></inertial>
+    <visual name="R_tip_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip_pinion__printed.stl"/></geometry><material name="R_tip_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip_pinion__printed.stl"/></geometry></collision>
+    <visual name="R_tip_pinion__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip_pinion__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip_pinion__motor.stl"/></geometry></collision>
+  </link>
+  <link name="L_tip">
+    <!-- block:10, finger_tip_small:1 -->
+    <inertial><origin xyz="-0.006834 -0.000297 0.003106" rpy="0 0 0"/><mass value="0.01970"/>
+      <inertia ixx="2.0170e-06" ixy="-1.7774e-08" ixz="6.7475e-07" iyy="8.0888e-06" iyz="-5.3391e-08" izz="8.9808e-06"/></inertial>
+    <visual name="L_tip__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip__printed.stl"/></geometry><material name="L_tip_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip__printed.stl"/></geometry></collision>
+    <visual name="L_tip__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/L_tip__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_tip">
+    <!-- block:9, finger_tip_small_MIR:1 -->
+    <inertial><origin xyz="-0.006784 -0.000336 -0.003104" rpy="0 0 0"/><mass value="0.01970"/>
+      <inertia ixx="2.0166e-06" ixy="-3.0455e-08" ixz="-6.7220e-07" iyy="8.0523e-06" iyz="5.1664e-08" izz="8.9438e-06"/></inertial>
+    <visual name="R_tip__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip__printed.stl"/></geometry><material name="R_tip_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip__printed.stl"/></geometry></collision>
+    <visual name="R_tip__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/R_tip__metal.stl"/></geometry></collision>
+  </link>
+  <!-- MOTOR ID1 (XC430, grasp). + = close (fingers move toward each other), metres. Left (-Z) rack moves +Z. -->
+  <joint name="grasp" type="prismatic">
+    <parent link="base_link"/><child link="L_grasp_rack"/>
+    <origin xyz="-0.01185 0.03706 0.10737" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-0.04000" upper="0.00200" effort="20" velocity="2"/>
+  </joint>
+  <!-- right (+Z) rack, mirror of grasp -->
+  <joint name="grasp_R" type="prismatic">
+    <parent link="base_link"/><child link="R_grasp_rack"/>
+    <origin xyz="-0.01185 0.03761 0.07437" rpy="0 0 0"/><axis xyz="0 0 -1"/>
+    <limit lower="-0.04000" upper="0.00200" effort="20" velocity="2"/>
+    <mimic joint="grasp" multiplier="1" offset="0"/>
+  </joint>
+  <!-- MOTOR ID2 (XC430, vertical). + = left finger (-Z) up (+Y), right finger down (finger-pair roll), metres. -->
+  <joint name="vertical" type="prismatic">
+    <parent link="base_link"/><child link="L_vertical_rack"/>
+    <origin xyz="0.01005 0.03747 0.06062" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+  </joint>
+  <!-- right vertical rack -->
+  <joint name="vertical_R" type="prismatic">
+    <parent link="base_link"/><child link="R_vertical_rack"/>
+    <origin xyz="0.01002 0.03747 0.12112" rpy="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <!-- hand rides the grasp rack in Z and follows the vertical rack in Y -->
+  <joint name="L_hand_y" type="prismatic">
+    <parent link="L_grasp_rack"/><child link="L_hand"/>
+    <origin xyz="0.0476 0.00141 -0.041" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="R_hand_y" type="prismatic">
+    <parent link="R_grasp_rack"/><child link="R_hand"/>
+    <origin xyz="0.04756 0.00086 0.041" rpy="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <!-- MOTOR ID3 (XL330, left tip). + = tip forward (+X), metres. -->
+  <joint name="L_tip" type="prismatic">
+    <parent link="L_hand"/><child link="L_tip"/>
+    <origin xyz="0.02479 -0.00105 0.01161" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-0.01500" upper="0.03000" effort="20" velocity="2"/>
+  </joint>
+  <!-- MOTOR ID4 (XL330, right tip). + = tip forward (+X), metres. -->
+  <joint name="R_tip" type="prismatic">
+    <parent link="R_hand"/><child link="R_tip"/>
+    <origin xyz="0.02483 -0.00092 -0.01162" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-0.01500" upper="0.03000" effort="20" velocity="2"/>
+  </joint>
+  <!-- Dynamixel ID1 output angle (rad, CCW+ seen from the horn) = -125 x grasp [m] -->
+  <joint name="motor1_grasp" type="continuous">
+    <parent link="base_link"/><child link="grasp_pinion"/>
+    <origin xyz="-0.026548 0.037331 0.113116" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="grasp" multiplier="-125" offset="0"/>
+  </joint>
+  <!-- Dynamixel ID2 output angle (rad, CCW+ seen from the horn) = +125 x vertical [m] -->
+  <joint name="motor2_vertical" type="continuous">
+    <parent link="base_link"/><child link="vertical_pinion"/>
+    <origin xyz="-0.026548 0.037231 0.090616" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="vertical" multiplier="125" offset="0"/>
+  </joint>
+  <!-- Dynamixel ID3 output angle (rad, CCW+ seen from the horn) = +125 x L_tip [m] -->
+  <joint name="motor3_left_tip" type="continuous">
+    <parent link="L_hand"/><child link="L_tip_pinion"/>
+    <origin xyz="0.021871 -0.000899 -0.002554" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="L_tip" multiplier="125" offset="0"/>
+  </joint>
+  <!-- Dynamixel ID4 output angle (rad, CCW+ seen from the horn) = -125 x R_tip [m] -->
+  <joint name="motor4_right_tip" type="continuous">
+    <parent link="R_hand"/><child link="R_tip_pinion"/>
+    <origin xyz="0.021876 -0.000899 0.002546" rpy="0 0 0"/><axis xyz="0 0 -1"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="R_tip" multiplier="-125" offset="0"/>
+  </joint>
+  <!-- GoPro (HERO9, 1080p Wide) tilted 15 deg down (measured) about its mount hinge (axis = base_link z through the
+       mount fingers, located in base_link__gopro.stl); down = base_link -Y (robot base_link +Y is up). The mesh is the untilted, forward-facing
+       CAD pose, so the visual is offset back by the hinge position. -->
+  <link name="gopro_link">
+    <visual name="base_link__gopro"><origin xyz="0.02489 -0.08035 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__gopro.stl"/></geometry><material name="gopro"/></visual>
+    <collision><origin xyz="0.02489 -0.08035 0" rpy="0 0 0"/><geometry><mesh filename="package://robot_gripper_description/meshes/base_link__gopro.stl"/></geometry></collision>
+  </link>
+  <joint name="gopro_mount" type="fixed">
+    <parent link="base_link"/><child link="gopro_link"/>
+    <origin xyz="-0.02489 0.08035 0" rpy="0 0 -0.261799"/>
+  </joint>
+  <!-- ROS optical frame (z forward along the lens axis, x image right, y image down) at the lens cover centre
+       (estimated from the mesh; the optical centre is a few mm inside). Intrinsics: config/gopro_intrinsics.yaml (fisheye). -->
+  <link name="gopro_optical_frame"/>
+  <joint name="gopro_optical" type="fixed">
+    <parent link="gopro_link"/><child link="gopro_optical_frame"/>
+    <origin xyz="0.02875 0.04233 0.12653" rpy="3.141593 -1.570796 0"/>
+  </joint>
+  <!-- TCP: midpoint between the two fingertip front-face centres at the zero joint pose, fixed to the body.
+       Axes follow the REP-103 root (x forward along the fingers, y left = finger opening axis, z up), identical
+       on the handheld and robot grippers so policy actions expressed in tcp transfer between them.
+       L/R fingertip front-face centres at the zero pose: (94.5, -78.0, 37.4) and (94.5, -103.8, 37.5) mm. -->
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="robot_gripper_root"/><child link="tcp"/>
+    <origin xyz="0.0945 -0.0909 0.0374" rpy="0 0 0"/>
+  </joint>
+</robot>

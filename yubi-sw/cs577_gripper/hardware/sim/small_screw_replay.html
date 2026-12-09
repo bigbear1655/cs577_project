@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Small Screw 데모 재생</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #111822; color: #e6edf6; }
+    body { margin: 0; }
+    main { max-width: 1160px; margin: auto; padding: clamp(18px, 4vw, 48px); }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 38px); }
+    h2 { margin: 0 0 14px; font-size: 16px; }
+    p { margin: 8px 0; color: #bfcce0; line-height: 1.55; }
+    .layout { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(240px, 1fr); gap: 24px; margin-top: 24px; }
+    video { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 10px; background: #070d15; }
+    aside { border: 1px solid #37465c; padding: 16px; border-radius: 10px; align-self: start; }
+    nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    button { min-height: 42px; border: 1px solid #53637b; border-radius: 6px; color: inherit; background: #202d3e; cursor: pointer; }
+    button[aria-pressed="true"] { background: #a4e2da; border-color: #a4e2da; color: #132a36; font-weight: 750; }
+    button:focus-visible, a:focus-visible, video:focus-visible { outline: 2px solid #a4e2da; outline-offset: 3px; }
+    dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 17px 0; }
+    dl div { border-top: 1px solid #37465c; padding-top: 10px; }
+    dt { font-size: 13px; color: #bfcce0; }
+    dd { margin: 3px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+    a { color: #a4e2da; }
+    .links { margin-top: 16px; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Small Screw 데모 재생</h1>
+  <p id="batch" role="status">재생 결과를 불러오는 중</p>
+  <div class="layout">
+    <section aria-labelledby="episode-title">
+      <h2 id="episode-title">데모</h2>
+      <video id="player" controls playsinline preload="metadata" aria-label="MuJoCo 재생 영상"></video>
+      <dl>
+        <div><dt>원본 태그 하강</dt><dd id="real-drop">—</dd></div>
+        <div><dt>MuJoCo 하강</dt><dd id="sim-drop">—</dd></div>
+        <div><dt>양쪽 팁 동시 접촉</dt><dd id="contact">—</dd></div>
+      </dl>
+      <p id="details"></p>
+    </section>
+    <aside aria-labelledby="episodes-title">
+      <h2 id="episodes-title">데모 선택</h2>
+      <nav id="episodes" aria-label="데모 번호"></nav>
+      <p class="links"><a href="summary.csv">전체 CSV</a></p>
+    </aside>
+  </div>
+</main>
+<script type="module">
+  const get = (id) => document.getElementById(id);
+  const player = get('player');
+  const format = (n, digits, unit) => n == null ? '측정 없음' : `${n.toFixed(digits)} ${unit}`;
+  try {
+    const response = await fetch('./summary.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { episodes } = await response.json();
+    const seated = episodes.filter((ep) => ep.seated).length;
+    get('batch').textContent = `${episodes.length}개 데모 · MuJoCo에서 끝까지 체결 ${seated}개`;
+    const buttons = new Map();
+    function select(ep) {
+      for (const [number, button] of buttons) button.setAttribute('aria-pressed', String(number === ep.number));
+      get('episode-title').textContent = `데모 ${ep.number}`;
+      player.src = `episode_${String(ep.number).padStart(2, '0')}/replay.mp4`;
+      get('real-drop').textContent = format(ep.observed_tag_drop_mm, 1, 'mm');
+      get('sim-drop').textContent = format(ep.simulated_drop_mm, 2, 'mm');
+      get('contact').textContent = format(ep.dual_contact_s, 3, '초');
+      const gap = ep.closest_both_tips_mm == null ? '' : ` · 가장 가까운 순간, 더 먼 팁과 나사 머리 사이 ${format(ep.closest_both_tips_mm, 1, 'mm')}`;
+      get('details').textContent = `재생 ${format(ep.duration_s, 1, '초')}${gap}`;
+      history.replaceState(null, '', `#${ep.number}`);
+    }
+    for (const ep of episodes) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = ep.number;
+      button.setAttribute('aria-label', `데모 ${ep.number}`);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => select(ep));
+      get('episodes').append(button);
+      buttons.set(ep.number, button);
+    }
+    function selectFromHash() {
+      select(episodes.find((ep) => ep.number === Number(location.hash.slice(1))) ?? episodes[0]);
+    }
+    window.addEventListener('hashchange', selectFromHash);
+    selectFromHash();
+    player.addEventListener('error', () => {
+      get('details').textContent += ' · 영상을 불러오지 못했어.';
+    });
+  } catch (error) {
+    get('batch').textContent = `재생 결과를 읽지 못했어. ${error.message}`;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robot_gripper_description</name>
+  <version>1.0.0</version>
+  <description>URDF + meshes of the motor-driven parallel gripper (generated from Inventor 평행그리퍼어셈블리_최종.iam, 2026-12-01, current asm pose = zero)</description>
+  <maintainer email="jyseo0206@kaist.ac.kr">서주영</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

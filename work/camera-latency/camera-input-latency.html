@@ -1,0 +1,121 @@
+<section id="jy3-camera-latency" aria-labelledby="jy3-latency-title">
+  <style>
+    #jy3-camera-latency {
+      display: grid;
+      gap: calc(var(--font-size-base) * 1.35);
+      color: var(--foreground);
+    }
+    #jy3-camera-latency .heading,
+    #jy3-camera-latency .step,
+    #jy3-camera-latency .comparison {
+      display: grid;
+      gap: calc(var(--font-size-base) * .45);
+      min-width: 0;
+    }
+    #jy3-camera-latency .heading { max-width: calc(100% - 88px); }
+    #jy3-camera-latency .path {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--font-size-base) * 1.2);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    #jy3-camera-latency .step { align-content: start; }
+    #jy3-camera-latency .node {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: calc(var(--font-size-base) * .45);
+      font-weight: 500;
+    }
+    #jy3-camera-latency .arrow { color: var(--muted-foreground); }
+    #jy3-camera-latency .line {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--viz-series-1, var(--blue));
+    }
+    #jy3-camera-latency .estimate .line {
+      background: repeating-linear-gradient(90deg, var(--muted-foreground) 0 7px, transparent 7px 12px);
+    }
+    #jy3-camera-latency .prep .line { background: var(--border); }
+    #jy3-camera-latency .step strong { font-weight: 500; }
+    #jy3-camera-latency .detail {
+      color: var(--muted-foreground);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    #jy3-camera-latency .comparison { gap: calc(var(--font-size-base) * .6); }
+    #jy3-camera-latency .bars {
+      display: grid;
+      gap: calc(var(--font-size-base) * .65);
+    }
+    #jy3-camera-latency .bar-row {
+      display: grid;
+      grid-template-columns: minmax(8rem, 10rem) minmax(2rem, 1fr) auto;
+      align-items: center;
+      gap: calc(var(--font-size-base) * .55);
+    }
+    #jy3-camera-latency .track {
+      height: 9px;
+      border-radius: 5px;
+      background: var(--muted);
+    }
+    #jy3-camera-latency .fill {
+      height: 100%;
+      border-radius: inherit;
+      width: var(--share-of-scale);
+      background: var(--viz-series-1, var(--blue));
+    }
+    #jy3-camera-latency .bar-row output { text-align: right; }
+    #jy3-camera-latency .bar-row:nth-child(2) .fill { opacity: .64; }
+    #jy3-camera-latency .separator { margin: 0; }
+    @media (max-width: 575px) {
+      #jy3-camera-latency .path { grid-template-columns: 1fr; }
+      #jy3-camera-latency .arrow { transform: rotate(90deg); }
+    }
+  </style>
+  <div class="heading">
+    <h2 id="jy3-latency-title">GoPro 영상이 정책에 들어오기까지</h2>
+    <p class="text-small detail">이전 롤아웃에서 촬영부터 추론 시작까지 약 275 ms</p>
+  </div>
+  <ol class="path" aria-label="카메라에서 정책 입력으로 이어지는 세 구간">
+    <li class="step estimate">
+      <div class="node"><span>패킷이 오기 전</span><span class="arrow" aria-hidden="true">›</span></div>
+      <div class="line" aria-hidden="true"></div>
+      <div class="tabular-nums"><strong>약 180 ms</strong> <span class="text-small detail">별도 실험으로 추정</span></div>
+      <div class="text-small detail">촬영·인코딩·전송과 QR 화면 표시 시간 포함</div>
+    </li>
+    <li class="step">
+      <div class="node"><span>패킷 도착 → RGB 출력</span><span class="arrow" aria-hidden="true">›</span></div>
+      <div class="line" aria-hidden="true"></div>
+      <div class="tabular-nums"><strong>66.5 ms</strong> <span class="text-small detail">직접 측정</span></div>
+      <div class="text-small detail">대부분 FFmpeg가 패킷을 디코더에 넘기기 전의 대기</div>
+    </li>
+    <li class="step prep">
+      <div class="node"><span>RGB 출력 → 관측 조립</span></div>
+      <div class="line" aria-hidden="true"></div>
+      <div class="tabular-nums"><strong>약 1.3 ms</strong> <span class="text-small detail">모의 센서로 실측</span></div>
+      <div class="text-small detail">224×224 리사이즈와 센서 정렬 계산</div>
+    </li>
+  </ol>
+  <hr class="separator">
+  <div class="comparison">
+    <div class="heading">
+      <h3>FFmpeg의 패킷 도착 → RGB 출력</h3>
+      <p class="text-small detail">같은 GoPro 480p 설정에서 파서 동작 비교</p>
+    </div>
+    <div class="bars" role="group" aria-label="FFmpeg 기존 설정 66.5 밀리초, 입력 파서를 끈 실험 39.3 밀리초">
+      <div class="bar-row">
+        <div>기존 설정<div class="text-small detail">두 프레임 뒤에 출력</div></div>
+        <div class="track" aria-hidden="true"><div class="fill" style="--share-of-scale: 95%"></div></div>
+        <output class="tabular-nums">66.5 ms</output>
+      </div>
+      <div class="bar-row">
+        <div>입력 파서 끔<div class="text-small detail">한 프레임 뒤에 출력</div></div>
+        <div class="track" aria-hidden="true"><div class="fill" style="--share-of-scale: 56.14%"></div></div>
+        <output class="tabular-nums">39.3 ms</output>
+      </div>
+    </div>
+  </div>
+</section>

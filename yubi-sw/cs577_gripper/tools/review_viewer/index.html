@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JY · 영상 / 엔코더 검토</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div><div class="eyebrow">CS577 · DATA REVIEW</div><h1>영상과 엔코더, 함께 보기</h1></div><span id="total" class="badge">불러오는 중</span></header>
+<main>
+ <section class="previewBar panel" aria-label="싱크 보정 미리보기">
+  <div><h2>영상 · 엔코더 · VR 싱크 미리보기</h2><p>고정판 AprilTag와 손가락 움직임으로 확인한 첫 에피소드 2개입니다. 원본과 학습 데이터는 그대로입니다.</p></div>
+  <div class="previewButtons"><button id="previewBig">Big · 세 소스 보정</button><button id="previewSmall">Small · 세 소스 보정</button></div>
+ </section>
+ <section class="toolbar" aria-label="에피소드 선택">
+  <label>작업<select id="group"></select></label>
+  <label class="episode">에피소드<select id="episode"></select></label>
+  <button id="prevEpisode" aria-label="이전 에피소드">이전</button><button id="nextEpisode" aria-label="다음 에피소드">다음</button>
+  <label class="check"><input type="checkbox" id="flagged">급변 있는 항목만</label>
+ </section>
+ <div id="status" role="status">데이터를 불러오는 중입니다.</div>
+ <section class="workspace">
+  <div class="videoPanel panel">
+   <div class="panelHead"><h2>GoPro 영상</h2><span id="frameLabel">—</span></div>
+   <video id="video" preload="auto" playsinline muted aria-label="수집 영상"></video>
+   <div class="transport">
+    <button id="play" class="primary">재생</button><button id="backFrame" title="이전 프레임 (왼쪽 방향키)">−1 프레임</button><button id="nextFrame" title="다음 프레임 (오른쪽 방향키)">+1 프레임</button>
+    <label class="rate">속도<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+   </div>
+   <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="영상 재생 위치">
+   <div class="timeRow"><span id="timeLabel">0.000 s</span><span>Space 재생 · ← → 한 프레임</span></div>
+   <div class="syncBox">
+    <div id="previewControls" hidden>
+     <div class="previewToggle"><button id="correctionOn" aria-pressed="true">보정 후</button><button id="correctionOff" aria-pressed="false">보정 전 · 0 ms</button><button id="exitPreview">미리보기 종료</button></div>
+     <p id="previewState" role="status"></p>
+    </div>
+    <label for="delay">GoPro가 엔코더보다 늦는 시간</label>
+    <div class="delayRow"><button id="delayMinus" aria-label="지연 10밀리초 감소">−10</button><input id="delay" type="number" min="-2000" max="3000" step="10" value="0"><span>ms</span><button id="delayPlus" aria-label="지연 10밀리초 증가">+10</button><button id="resetDelay">초기화</button></div>
+    <p id="delayHelp">미보정 상태는 0 ms입니다. 양수이면 같은 영상에 더 이른 엔코더 시점을 표시합니다. 수동 조정값은 이 브라우저에 에피소드별로 저장됩니다.</p>
+   </div>
+  </div>
+  <div class="plotPanel panel">
+   <div class="panelHead"><h2>엔코더 · 500 Hz 원본</h2><div class="plotOptions"><select id="valueMode" aria-label="엔코더 표시 기준"><option value="relative">시작값 대비 변화</option><option value="absolute">원시 count</option></select><select id="zoom" aria-label="시간 확대"><option value="0">전체 구간</option><option value="4">주변 4초</option><option value="1">주변 1초</option></select></div></div>
+   <div id="plots"></div>
+   <div class="plotFoot"><span id="sensorTime">엔코더 시각 —</span><span>그래프를 클릭하면 해당 영상으로 이동</span></div>
+  </div>
+ </section>
+ <section id="vrPanel" class="panel vrPanel" hidden>
+  <div class="panelHead"><div><h2>본체 회전 · AprilTag와 VR 비교</h2><p id="vrCalibration" class="vrMeta"></p></div><span id="vrValues"></span></div>
+  <div class="vrLegend"><span class="vrColor">파랑: VR 회전 속도</span><span class="tagColor">주황 / 초록: 고정판 태그에서 본 카메라 회전 속도</span></div>
+  <canvas id="vrPlot" aria-label="시간 보정된 VR 및 AprilTag 본체 회전 속도"></canvas>
+  <div class="plotFoot"><span id="vrPose"></span><span>약 0.2초 구간의 평균 회전 속도 · 단위 °/s · 그래프 클릭으로 이동</span></div>
+  <p class="vrExplanation">고정판 태그만 사용합니다. 두 곡선의 변화 시점이 맞는지 확인하세요. 보정 전 / 후 전환은 엔코더와 VR에 함께 적용됩니다.</p>
+ </section>
+ <section class="events panel">
+  <div><h2>급변 구간 확인</h2><p>연속 샘플 간 |변화| &gt; 500 count인 위치입니다. 검토 표시이며 불량 판정은 아닙니다.</p></div>
+  <div class="eventControls"><span id="eventCount" class="badge">—</span><button id="prevEvent">이전 급변</button><select id="event" aria-label="급변 위치 선택"><option value="">급변 위치 선택</option></select><button id="nextEvent">다음 급변</button></div>
+ </section>
+ <footer>장치 시계를 PC 수신 시각에 맞춘 뒤 비교합니다. 실제 영상 지연은 별도 보정이 필요합니다. 영상은 960 px 검토용이며 원본 데이터는 변경하지 않습니다.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>

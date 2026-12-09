@@ -1,0 +1,7 @@
+family: tag36h11
+# Side length of the black border, excluding the white margin.
+black_edge_mm:
+  2: 18  # big screw
+  3: 18  # big screw base
+  4: 9   # small screw
+  5: 18  # small screw base

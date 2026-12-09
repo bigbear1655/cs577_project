@@ -1,0 +1,24 @@
+# Small unscrew and place, 200 handheld captures.
+repo_id: local/cs577-jy3-umi
+pose_frame: pico_origin
+tcp: tcp
+rotation: rot6d
+joints: [enc1, enc2, enc3, enc4]
+fps: 10
+action_offset: 1
+match_camera_time: true
+# Split short-interval PICO position jumps before making action windows.
+max_pico_step_mm: 35
+min_episode_frames: 16
+
+camera:
+  name: wrist
+  resize: [144, 256]
+
+aligned_encoders: ~/yubi-sw/cs577_gripper/data/small_unscrew_and_place_JY_3_encoder_robot_aligned/encoders.npz
+
+collection:
+  directory: ~/yubi-sw/cs577_gripper/data/small_unscrew_and_place_JY_3
+  gopro_minus_pico_ms: 760
+  gopro_minus_teensy_ms: 735
+  task: Unscrew the small screw and place it on the table

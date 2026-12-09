@@ -1,0 +1,16 @@
+[submodule "policy_sources/diffusion_policy"]
+	path = policy_sources/diffusion_policy
+	url = https://github.com/real-stanford/diffusion_policy.git
+[submodule "policy_sources/lerobot"]
+	path = policy_sources/lerobot
+	url = https://github.com/huggingface/lerobot.git
+[submodule "policy_sources/robomimic"]
+	path = policy_sources/robomimic
+	url = https://github.com/ARISE-Initiative/robomimic.git
+[submodule "sim_sources/mujoco_menagerie"]
+	path = sim_sources/mujoco_menagerie
+	url = https://github.com/google-deepmind/mujoco_menagerie.git
+[submodule "yubi-sw/yubi-core"]
+	path = yubi-sw/yubi-core
+	url = https://github.com/airoa-org/yubi-core.git
+	branch = main

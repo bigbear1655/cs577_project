@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS577 그리퍼 조종</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; color: #eef2f6; background: #101823; }
+  * { box-sizing: border-box; }
+  body { max-width: 1060px; margin: auto; padding: clamp(16px, 4vw, 40px); }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: clamp(21px, 4vw, 29px); }
+  h2 { margin: 0; font-size: 17px; }
+  p { margin: 0; }
+  #mode, .muted { color: #b2bfcf; font-size: 13px; }
+  #mode[data-live="true"] { color: #ffce7e; }
+  #axes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  article { border: 1px solid #37485e; border-radius: 12px; padding: 16px; background: #192434; }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .values { justify-content: flex-start; gap: 24px; margin: 12px 0 8px; }
+  .values span { white-space: nowrap; }
+  output { font-variant-numeric: tabular-nums; margin-left: 6px; color: #e9f3ff; }
+  output[data-out="true"] { color: #ffad9b; }
+  label.range { display: block; margin: 5px 0; }
+  input[type="range"] { display: block; width: 100%; margin: 0; min-height: 35px; accent-color: #77c8ff; }
+  button { font: inherit; color: inherit; background: #233752; border: 1px solid #516c8c; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
+  button:disabled, input:disabled { opacity: .47; cursor: default; }
+  #stop { color: #ffe0da; background: #632b2e; border-color: #b46363; }
+  #toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  #speed { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  #speed input { width: 5.4em; font: inherit; color: inherit; background: #192434; border: 1px solid #516c8c; border-radius: 7px; padding: 6px 8px; }
+  #status { min-height: 24px; margin-bottom: 8px; color: #ffce7e; }
+  .note { min-height: 2.8em; padding-top: 8px; color: #f4c488; font-size: 13px; }
+  @media (max-width: 720px) {
+    header, #axes { grid-template-columns: 1fr; }
+    #toolbar { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CS577 그리퍼 조종</h1>
+    <p id="mode">컨트롤러 연결 중…</p>
+  </div>
+  <div id="toolbar">
+    <button type="button" id="configure" disabled>모터에 하드 리밋 저장</button>
+    <button type="button" id="stop" disabled>모든 토크 끄기</button>
+  </div>
+</header>
+<form id="speed">
+  <label for="rpm">조종 속도</label>
+  <input id="rpm" type="number" inputmode="decimal" step="0.1" required disabled>
+  <span>rpm</span>
+  <button type="submit" id="apply-rpm" disabled>적용</button>
+  <span id="profile-rpm" class="muted"></span>
+</form>
+<p id="status" role="status"></p>
+<main id="axes" aria-label="모터 조종"></main>
+<template id="axis">
+  <article>
+    <div class="row"><h2></h2><button type="button" class="torque" disabled>토크 켜기</button></div>
+    <div class="row values">
+      <span class="muted"><span class="position-label">현재 각도</span><output class="position">—</output></span>
+      <span class="muted">목표 각도<output class="target">—</output></span>
+    </div>
+    <label class="range"><input type="range" step="0.1" disabled></label>
+    <div class="row muted"><span class="low"></span><button class="center" type="button" hidden disabled></button><span class="high"></span></div>
+    <p class="note"></p>
+  </article>
+</template>
+<script type="module">
+const $ = (selector) => document.querySelector(selector);
+const owner = crypto.randomUUID();
+const axes = new Map();
+const pending = new Map();
+let state;
+let updating = false;
+let sending = false;
+let stopping = false;
+let editingRpm = false;
+let savingRpm = false;
+
+async function request(path, options) {
+  const response = await fetch(path, { ...options, signal: AbortSignal.timeout(1600) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || '통신 오류');
+  return data;
+}
+
+function action(action, params = {}) {
+  return request('/api/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Gripper-Token': state.token },
+    body: JSON.stringify({ action, owner, ...params }),
+  });
+}
+
+function showError(error) {
+  $('#status').textContent = error.message;
+}
+
+function queue(axis, degrees) {
+  if (stopping || axis.slider.disabled) return;
+  axis.target.textContent = `${degrees.toFixed(1)}°`;
+  pending.set(axis.id, degrees);
+}
+
+function addAxis(info) {
+  const card = $('#axis').content.firstElementChild.cloneNode(true);
+  const axis = { id: info.id, card, active: false };
+  for (const key of ['torque', 'position', 'target', 'center', 'note']) axis[key] = card.querySelector(`.${key}`);
+  if (info.calibrated) card.querySelector('.position-label').textContent = '보정 각도';
+  axis.slider = card.querySelector('input');
+  card.querySelector('h2').textContent = `${info.name} · ID ${info.id}`;
+  card.querySelector('.low').textContent = `${info.lowLabel} ${info.min}°`;
+  card.querySelector('.high').textContent = `${info.highLabel} ${info.max}°`;
+  axis.slider.setAttribute('aria-label', info.name);
+  axis.slider.min = info.min;
+  axis.slider.max = info.max;
+  axis.slider.addEventListener('input', () => queue(axis, axis.slider.valueAsNumber));
+  axis.torque.addEventListener('click', async () => {
+    axis.torque.disabled = true;
+    pending.delete(axis.id);
+    try {
+      render(await action(axis.active ? 'disable' : 'enable', { id: axis.id }));
+      $('#status').textContent = '';
+    } catch (error) {
+      showError(error);
+    }
+  });
+  if (info.center !== null) {
+    axis.center.hidden = false;
+    axis.center.textContent = `중간 ${info.center}°`;
+    axis.center.addEventListener('click', () => {
+      axis.slider.value = info.center;
+      queue(axis, info.center);
+    });
+  }
+  $('#axes').append(card);
+  axes.set(info.id, axis);
+  return axis;
+}
+
+function render(result) {
+  state = result;
+  const mine = state.owner === owner;
+  const other = Boolean(state.owner) && !mine;
+  const mode = $('#mode');
+  mode.dataset.live = String(state.live);
+  mode.textContent = state.live ? '실제 모터 · 57600 baud' : '모의 조종';
+  const rpmField = $('#rpm');
+  rpmField.min = state.minRpm;
+  rpmField.max = state.maxRpm;
+  rpmField.disabled = other || savingRpm;
+  $('#apply-rpm').disabled = other || savingRpm;
+  if (!editingRpm) rpmField.value = state.rpm;
+  $('#profile-rpm').textContent = `Dynamixel 설정 ${state.profileRpm.toFixed(2)} rpm · 다음 이동에 적용`;
+  $('#configure').disabled = other || state.axes.some((axis) => axis.torque !== 0 || axis.active);
+  $('#stop').disabled = !state.axes.some((axis) => axis.active);
+  for (const info of state.axes) {
+    const axis = axes.get(info.id) || addAxis(info);
+    const wasActive = axis.active;
+    axis.active = mine && info.active;
+    axis.torque.textContent = info.active ? '토크 끄기' : '토크 켜기';
+    axis.torque.disabled = other || (!axis.active && !info.ready);
+    axis.slider.disabled = !axis.active;
+    axis.center.disabled = !axis.active;
+    axis.position.textContent = info.position === null ? '—' : `${info.position.toFixed(2)}°`;
+    axis.position.title = info.encoderTicks === null ? '' : `Dynamixel Present Position: ${info.encoderTicks} ticks`;
+    axis.position.dataset.out = String(info.position !== null && (info.position < info.min || info.position > info.max));
+    if (!axis.active) {
+      pending.delete(axis.id);
+      axis.target.textContent = '—';
+      if (info.position !== null) axis.slider.value = info.position;
+    } else if (!wasActive && info.goal !== null) {
+      axis.slider.value = info.goal;
+      axis.target.textContent = `${info.goal.toFixed(2)}°`;
+    }
+    axis.note.textContent = other && info.active ? '다른 탭에서 조종 중입니다.' : (info.message || '');
+  }
+}
+
+$('#rpm').addEventListener('input', () => { editingRpm = true; });
+$('#speed').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const rpm = $('#rpm').valueAsNumber;
+  savingRpm = true;
+  render(state);
+  try {
+    state = await action('set_rpm', { rpm });
+    editingRpm = false;
+    $('#status').textContent = '';
+  } catch (error) {
+    showError(error);
+  } finally {
+    savingRpm = false;
+    render(state);
+  }
+});
+
+$('#configure').addEventListener('click', async () => {
+  $('#configure').disabled = true;
+  try {
+    render(await action('configure'));
+    $('#status').textContent = '모드·리밋 읽기 확인 완료. 각 모터의 상태를 확인하세요.';
+  } catch (error) {
+    showError(error);
+  }
+});
+
+$('#stop').addEventListener('click', async () => {
+  stopping = true;
+  pending.clear();
+  try {
+    render(await action('stop_all'));
+    $('#status').textContent = '';
+  } catch (error) {
+    showError(error);
+  } finally {
+    stopping = false;
+  }
+});
+
+setInterval(async () => {
+  if (updating || stopping) return;
+  updating = true;
+  try {
+    const result = state?.owner === owner ? await action('heartbeat') : await request('/api/state');
+    render(result);
+  } catch (error) {
+    showError(error);
+    for (const axis of axes.values()) axis.slider.disabled = true;
+  } finally {
+    updating = false;
+  }
+}, 230);
+
+setInterval(async () => {
+  if (sending || stopping || !pending.size) return;
+  sending = true;
+  const batch = [...pending];
+  pending.clear();
+  try {
+    for (const [id, degrees] of batch) {
+      if (stopping) break;
+      await action('move', { id, degrees });
+    }
+  } catch (error) {
+    showError(error);
+  } finally {
+    sending = false;
+  }
+}, 100);
+</script>
+</body>
+</html>

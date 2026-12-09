@@ -1,0 +1,125 @@
+<section id="jy3-action-chunk-timeline" aria-labelledby="jy3-chunk-title">
+  <style>
+    #jy3-action-chunk-timeline {
+      display: grid;
+      gap: calc(var(--font-size-base) * 1.15);
+      min-width: 0;
+    }
+    #jy3-action-chunk-timeline .heading,
+    #jy3-action-chunk-timeline .lane {
+      display: grid;
+      gap: calc(var(--font-size-base) * .5);
+    }
+    #jy3-action-chunk-timeline .heading {
+      max-width: calc(100% - 88px);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    #jy3-action-chunk-timeline .axis,
+    #jy3-action-chunk-timeline .events {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(var(--font-size-base) * .45);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      text-align: center;
+    }
+    #jy3-action-chunk-timeline .axis {
+      align-items: end;
+      padding-bottom: calc(var(--font-size-base) * .35);
+      border-bottom: 1px solid var(--border);
+    }
+    #jy3-action-chunk-timeline .events {
+      position: relative;
+    }
+    #jy3-action-chunk-timeline .events::before {
+      position: absolute;
+      top: 6px;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: var(--border);
+      content: "";
+    }
+    #jy3-action-chunk-timeline .event {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: calc(var(--font-size-base) * .38);
+    }
+    #jy3-action-chunk-timeline .axis li,
+    #jy3-action-chunk-timeline .event > span:last-child {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    #jy3-action-chunk-timeline .dot {
+      width: 12px;
+      height: 12px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: var(--viz-series-1, var(--blue));
+    }
+    #jy3-action-chunk-timeline .dot.new {
+      background: var(--viz-series-2, var(--green));
+    }
+    #jy3-action-chunk-timeline .dot.hold {
+      background: var(--background);
+      border: 2px solid var(--muted-foreground);
+    }
+    #jy3-action-chunk-timeline .dot.prediction {
+      width: 9px;
+      height: 9px;
+      margin: 2px 0 1px;
+      border-radius: 1px;
+      background: var(--muted-foreground);
+      transform: rotate(45deg);
+    }
+    #jy3-action-chunk-timeline .lane-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: calc(var(--font-size-base) * .65);
+    }
+    #jy3-action-chunk-timeline .emphasis { font-weight: 500; }
+  </style>
+
+  <div class="heading">
+    <h2 id="jy3-chunk-title">한 번에 16개 예측, 로봇에는 어떻게 보낼까?</h2>
+    <p class="text-small text-muted">예시 · 다음 예측이 B와 C의 전송 시각 사이에 완료</p>
+  </div>
+
+  <ol class="axis text-small text-muted" aria-label="왼쪽에서 오른쪽으로 시간 흐름">
+    <li>A 예정 시각</li>
+    <li>B 예정 시각</li>
+    <li>새 예측 도착</li>
+    <li>C 예정 시각</li>
+  </ol>
+
+  <section class="lane" aria-labelledby="jy3-current-title">
+    <div class="lane-title">
+      <h3 id="jy3-current-title">현재</h3>
+      <span class="text-small text-muted">예측마다 목표 1개 선택</span>
+    </div>
+    <ol class="events" aria-label="현재 방식의 이벤트 순서">
+      <li class="event"><span class="dot" aria-hidden="true"></span><span>A 전송</span></li>
+      <li class="event"><span class="dot hold" aria-hidden="true"></span><span>A 계속 추적</span></li>
+      <li class="event"><span class="dot prediction" aria-hidden="true"></span><span>새 목표 D 선택</span></li>
+      <li class="event"><span class="dot new" aria-hidden="true"></span><span>D 전송</span></li>
+    </ol>
+  </section>
+
+  <section class="lane" aria-labelledby="jy3-proposed-title">
+    <div class="lane-title">
+      <h3 id="jy3-proposed-title">제안</h3>
+      <span class="text-small text-muted">A·B·C 예약 후 다음 추론 시작</span>
+    </div>
+    <ol class="events" aria-label="여러 목표를 예약하는 방식의 이벤트 순서">
+      <li class="event"><span class="dot" aria-hidden="true"></span><span>A 전송</span></li>
+      <li class="event"><span class="dot" aria-hidden="true"></span><span class="emphasis">B 전송</span></li>
+      <li class="event"><span class="dot prediction" aria-hidden="true"></span><span>C 예약을 D로 갱신</span></li>
+      <li class="event"><span class="dot new" aria-hidden="true"></span><span>D 전송</span></li>
+    </ol>
+  </section>
+</section>

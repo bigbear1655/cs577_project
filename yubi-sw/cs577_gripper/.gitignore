@@ -1,0 +1,6 @@
+/install/
+/log/
+!/hardware/handheld_gripper_description/urdf/encoder_map.json
+!/hardware/robot_gripper_description/urdf/motor_map.json
+/hardware/sim/generated/
+/reviews/

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그리퍼 손끝 비교</title>
+<style>
+  :root {
+    --bg: #15171c; --panel: #1d2027; --panel2: #252932; --line: #333845; --text: #e6e8ec; --muted: #9aa1ad;
+    --accent: #4f8cf7; --ok: #34c58a; --warn: #f2b33d; --bad: #ef5b5b; --left: #4f8cf7; --right: #f08a3c; --tcp: #e04fd0;
+    font-family: 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif; font-size: 13px; color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  body { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: 44px 1fr; height: 100vh; overflow: hidden; }
+  header { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  header .grow { flex: 1; }
+  #view { position: relative; min-width: 0; min-height: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+  #views { position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; z-index: 2; }
+  #legend { position: absolute; left: 10px; bottom: 10px; background: rgba(21,23,28,.85); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; line-height: 1.7; color: var(--muted); z-index: 2; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  aside { overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); }
+  section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  section h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: #4a5160; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 6px; }
+  label.chk { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+  .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .big.bad { color: var(--bad); } .big.ok { color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 3px 0; } td:last-child { text-align: right; }
+  .sl { display: grid; grid-template-columns: 70px 1fr 64px; gap: 6px; align-items: center; margin-top: 6px; }
+  .sl span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  .note { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 6px 0 0; }
+  code { font-family: Consolas, monospace; font-size: 12px; }
+  .lbl { font: 600 12px/1.3 'Segoe UI', 'Malgun Gothic', sans-serif; padding: 2px 6px; border-radius: 4px; background: rgba(21,23,28,.85); border: 1px solid var(--line); white-space: nowrap; }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 44px 60vh auto; overflow: auto; height: auto; }
+    header { grid-column: 1; }
+    aside { border-left: 0; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>그리퍼 손끝 위치 비교 (URDF, zero 자세 기준)</h1>
+  <a href="index.html" style="color:var(--muted);font-size:12px">← 핸드헬드 시뮬레이터</a>
+  <span class="grow"></span>
+  <span id="status" style="color:var(--muted)">불러오는 중…</span>
+</header>
+<div id="view">
+  <div id="loading">URDF 불러오는 중…</div>
+  <div id="views">
+    <button data-view="top">위</button><button data-view="side">옆</button><button data-view="front">앞</button><button data-view="iso">3D</button>
+  </div>
+  <div id="legend">
+    <div><i style="background:var(--left)"></i>L 손가락 끝 / 앞면</div>
+    <div><i style="background:var(--right)"></i>R 손가락 끝 / 앞면</div>
+    <div><i style="background:var(--tcp)"></i>TCP (축: 빨강 x 앞, 초록 y 왼쪽, 파랑 z 위)</div>
+    <div><i style="background:#fff"></i>손가락 끝점과 그 중간점</div>
+    <div><i style="background:#ffd34d"></i>root 링크 → TCP (<code>tcp_joint</code>)</div>
+    <div><i style="background:#3fbf7f"></i>PICO 컨트롤러와 <code>vr_controller</code> 축 → TCP</div>
+    <div><i style="background:#9ad0ff"></i>GoPro 광학 축 (파랑 z = 광축, 15° 아래)</div>
+    <div><i style="background:#ff6b9a"></i><code>pico_grip</code>: PICO가 주는 자세 원점과 축, PICO 공식 모델(와이어프레임)</div>
+  </div>
+</div>
+<aside>
+  <section>
+    <h2>보기</h2>
+    <div class="row">
+      <button id="mRobot" class="on">로봇</button><button id="mHand">핸드헬드</button><button id="mSide">나란히</button><button id="mBoth">겹쳐 보기 (TCP 기준)</button>
+    </div>
+    <div class="row"><label class="chk"><input type="checkbox" id="body" checked> 몸체 표시</label>
+      <label class="chk"><input type="checkbox" id="metal" checked> 금속 부품 표시</label>
+      <label class="chk"><input type="checkbox" id="def" checked> TCP 정의 표시</label></div>
+  </section>
+  <section>
+    <h2>로봇: 두 손가락 끝 앞면의 x 차이 (R − L)</h2>
+    <div id="delta" class="big">–</div>
+    <table>
+      <tr><td>L 손가락 끝 앞면 x</td><td id="lx">–</td></tr>
+      <tr><td>R 손가락 끝 앞면 x</td><td id="rx">–</td></tr>
+      <tr><td>L 금속 부품 앞면 x</td><td id="lmx">–</td></tr>
+      <tr><td>R 금속 부품 앞면 x</td><td id="rmx">–</td></tr>
+    </table>
+    <p class="note">x는 <code>robot_gripper_root</code> 기준, 손가락이 뻗는 방향(mm). 0이면 두 손가락 끝이 나란해요.</p>
+  </section>
+  <section>
+    <h2>로봇 관절 (mm)</h2>
+    <div id="sliders"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="zero">모두 0</button>
+    </div>
+    <p class="note">12/01 URDF부터 L/R 손가락 끝 앞면이 같은 x(94.5 mm)예요. 이전 URDF는 <code>R_tip</code> joint 원점 +3.85 mm, <code>R_tip__printed.stl</code> +3.8 mm 치우침으로 R이 7.6 mm 앞에 있었어요.</p>
+  </section>
+  <section>
+    <h2>TCP 정의 (URDF <code>tcp</code> 링크, mm)</h2>
+    <p class="note" style="margin:0 0 8px">TCP = zero 자세에서 L/R 손가락 끝 앞면 중심점 두 개의 중간점. URDF에는 root 링크에 고정된 <code>tcp_joint</code>(fixed, 회전 없음)로 들어 있고, 축은 root와 같아요(x 앞, y 왼쪽, z 위).</p>
+    <table id="tcpTable">
+      <tr><td></td><td style="text-align:right;color:var(--muted)">핸드헬드</td><td style="text-align:right;color:var(--muted)">로봇</td></tr>
+      <tr><td>부모 링크</td><td id="pH" style="text-align:right">–</td><td id="pR" style="text-align:right">–</td></tr>
+      <tr><td><code>tcp_joint</code> xyz</td><td id="tcpH" style="text-align:right">–</td><td id="tcpR" style="text-align:right">–</td></tr>
+      <tr><td><code>vr_controller</code> 위치</td><td id="cH" style="text-align:right">–</td><td id="cR" style="text-align:right">없음</td></tr>
+      <tr><td><code>pico_grip</code> 위치</td><td id="gH" style="text-align:right">–</td><td id="gR" style="text-align:right">없음</td></tr>
+      <tr><td>L 끝점</td><td id="eLH" style="text-align:right">–</td><td id="eLR" style="text-align:right">–</td></tr>
+      <tr><td>R 끝점</td><td id="eRH" style="text-align:right">–</td><td id="eRR" style="text-align:right">–</td></tr>
+      <tr><td>끝점 중간</td><td id="mH" style="text-align:right">–</td><td id="mR" style="text-align:right">–</td></tr>
+      <tr><td>TCP − 끝점 중간</td><td id="dH" style="text-align:right">–</td><td id="dR" style="text-align:right">–</td></tr>
+    </table>
+    <p class="note">끝점 = 출력물 손가락 끝 메시 앞면(가장 앞 1 mm 구간)의 중심. 슬라이더로 손가락을 움직이면 끝점 중간(흰 점)은 따라 움직이지만 TCP(분홍)는 몸체에 고정돼요. 두 root는 모두 REP-103이지만 핸드헬드는 CAD를 뒤집어 들기 때문에 y, z 부호가 반대로 보여요.</p>
+  </section>
+</aside>
+<script type="module" src="./compare.js"></script>
+</body>
+</html>

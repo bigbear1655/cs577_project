@@ -1,0 +1,71 @@
+camera_name: gopro
+image_width: 1920
+image_height: 1080
+recommended_model: fisheye
+models:
+  pinhole:
+    distortion_model: rational_polynomial
+    rms_px: 0.2073
+    camera_matrix:
+      rows: 3
+      cols: 3
+      data:
+      - 876.4493604972099
+      - 0.0
+      - 959.979727498388
+      - 0.0
+      - 874.2876373672048
+      - 528.420254864339
+      - 0.0
+      - 0.0
+      - 1.0
+    distortion_coefficients:
+      rows: 1
+      cols: 8
+      data:
+      - 19.25145966137278
+      - 13.662894232870471
+      - 0.00012754750286859823
+      - -6.916258877250177e-05
+      - 0.731886214901788
+      - 19.57717623550882
+      - 19.03113457098727
+      - 3.053932976287484
+    worst_view_rms_px: 0.3518
+  fisheye:
+    distortion_model: equidistant
+    rms_px: 0.2077
+    camera_matrix:
+      rows: 3
+      cols: 3
+      data:
+      - 875.6017439641504
+      - 0.0
+      - 960.3762405886566
+      - 0.0
+      - 873.8347819945857
+      - 529.2215321592809
+      - 0.0
+      - 0.0
+      - 1.0
+    distortion_coefficients:
+      rows: 1
+      cols: 4
+      data:
+      - 0.04179391612254266
+      - 0.040996843623353464
+      - -0.03401637487131024
+      - 0.009535558611966134
+    worst_view_rms_px: 0.3536
+board:
+  squares:
+  - 10
+  - 7
+  inner_corners:
+  - 9
+  - 6
+  square_mm: 20.0
+views: 37
+source:
+  frames_dir: config/gopro_intrinsics_frames
+calibrated_at: '2026-12-01T09:45:33+00:00'

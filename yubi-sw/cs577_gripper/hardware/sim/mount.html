@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franka 그리퍼 장착 위치</title>
+<style>
+  :root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; color: #e7edf7; background: #121a27; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  header, footer { padding: 12px 20px; background: #192434; }
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
+  h1 { margin: 0; font-size: 18px; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button, select { font: inherit; color: inherit; background: #222f43; border: 1px solid #4f627c; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #23436a; border-color: #80b7f9; }
+  button:disabled, select:disabled { opacity: .55; cursor: default; }
+  [hidden] { display: none !important; }
+  #view { position: relative; min-width: 0; overflow: hidden; }
+  canvas { display: block; height: 100%; width: 100%; touch-action: none; }
+  #status { position: absolute; inset: 18px 20px auto; margin: 0; pointer-events: none; }
+  .marker { padding: 3px 7px; border: 1px solid currentColor; border-radius: 5px; background: #121a27; white-space: nowrap; font-size: 13px; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 18px; color: #c5d2e3; font-size: 13px; }
+  footer p { margin: 0; }
+  footer strong { color: #edf4ff; }
+  #replay-controls { display: grid; width: 100%; gap: 10px; color: #edf4ff; }
+  #replay-controls .transport { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  #replay-controls input[type="range"] { flex: 1 1 160px; min-width: 110px; accent-color: #58e1d5; }
+  #replay-controls label { display: inline-flex; gap: 5px; align-items: center; }
+  #replay-clock, #replay-motors { font-variant-numeric: tabular-nums; }
+  #replay-controls .details { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 14px; color: #c5d2e3; }
+  #replay-controls .trace-key { color: #8ce9df; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Franka Panda · 그리퍼 장착 위치</h1>
+  <nav aria-label="카메라 시점">
+    <button type="button" data-view="workspace" aria-pressed="false" hidden disabled>작업 구역</button>
+    <button type="button" data-view="mount" aria-pressed="true" disabled>장착부</button>
+    <button type="button" data-view="side" aria-pressed="false" disabled>장착부 옆면</button>
+    <button type="button" data-view="front" aria-pressed="false" disabled>카메라 쪽</button>
+    <button type="button" data-view="arm" aria-pressed="false" disabled>팔 전체</button>
+    <select id="mount-yaw" aria-label="그리퍼 장착 방향 비교" disabled>
+      <option value="0">플랜지 정면 (0°)</option>
+      <option value="-45">기존 Desk 축에 정렬 (−45°)</option>
+    </select>
+  </nav>
+</header>
+<main id="view" aria-label="Franka 로봇과 그리퍼 3D 모델">
+  <p id="status" role="status">팔과 그리퍼 모델을 불러오는 중…</p>
+</main>
+<footer>
+  <p class="mount-details"><strong>마운트 A/B CAD</strong> · 기존 손끝 TCP · GoPro는 이전 URDF 위치로 표시</p>
+  <p class="mount-details">예시 팔 자세 · 손끝 아래 · 관절 7 = 0° · 드래그로 회전, 휠로 확대</p>
+  <section id="replay-controls" aria-label="데모 재생" hidden>
+    <div class="transport">
+      <button id="replay-play" type="button">재생</button>
+      <input id="replay-seek" type="range" min="0" step="1" value="0" aria-label="재생 위치">
+      <output id="replay-clock" for="replay-seek"></output>
+      <select id="replay-speed" aria-label="재생 배속">
+        <option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option>
+      </select>
+      <label class="trace-key"><input id="replay-show-path" type="checkbox" checked>TCP 경로</label>
+    </div>
+    <div class="details">
+      <p id="replay-motors"></p>
+      <p>예시 시작 TCP · 기구학 재생 · 드래그로 회전, 휠로 확대</p>
+    </div>
+  </section>
+</footer>
+<script type="module" src="./mount.js"></script>
+</body>
+</html>

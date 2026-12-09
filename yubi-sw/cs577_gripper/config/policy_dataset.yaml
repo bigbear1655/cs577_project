@@ -1,0 +1,49 @@
+# Policy dataset export config (cs577_gripper.policy_dataset).
+#
+#   python -m cs577_gripper.policy_dataset config/policy_dataset.yaml data/policy_30hz
+#
+# Window lengths (Diffusion Policy n_obs_steps / horizon, ACT chunk_size) are NOT
+# set here: LeRobot slices them at training time, and train_relative converts
+# each window to poses relative to the current TCP. One export serves both.
+
+repo_id: local/cs577-policy
+
+# Frame the absolute poses are stored in. They cancel out in the relative
+# representation, so pico_origin is fine; "table" needs a recorded calibration.
+pose_frame: pico_origin
+
+# Pose used for state/action:
+#   tcp              tcp link of handheld_gripper.urdf (fingertip midpoint; same frame as the
+#                    robot_gripper.urdf tcp link, so actions transfer to the robot)  <- recommended
+#   right_hand_root  handheld_root as recorded (gripper/body_pose)
+#   right_controller raw PICO controller pose
+tcp: tcp
+
+# Rotation encoding inside state/action: rot6d (9-D pose, recommended for
+# learning) or quat (7-D pose, xyzw).
+rotation: rot6d
+
+# Gripper joints appended after the pose (subset of enc1..enc4, pinion rad).
+joints: [enc1, enc2, enc3, enc4]
+
+# action[t] = state[t + action_offset] (clamped at the episode end).
+action_offset: 1
+
+camera:
+  name: wrist            # -> observation.images.wrist
+  resize: null           # [height, width] to downscale at export, or null to keep
+
+# Drop synchronized segments shorter than this (frames at 30 Hz).
+min_episode_frames: 30
+
+# Bag paths are relative to this file. Delays are the same signed values that
+# export_lerobot's --episode takes (GoPro later -> positive).
+episodes:
+  - bag: ../data/20261128T085338Z-70696aea
+    gopro_minus_pico_ms: 792
+    gopro_minus_teensy_ms: 770
+    task: Rotate the handheld gripper and open and close the jaws
+  - bag: ../data/20261128T085439Z-20451bc5
+    gopro_minus_pico_ms: 792
+    gopro_minus_teensy_ms: 764
+    task: Rotate the handheld gripper and open and close the jaws

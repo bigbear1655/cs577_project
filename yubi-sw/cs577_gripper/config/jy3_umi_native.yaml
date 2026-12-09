@@ -1,0 +1,29 @@
+# Loaded by the original UMI train.py via --config-dir.
+defaults:
+  - train_diffusion_unet_timm_umi_workspace
+  - _self_
+
+task:
+  name: jy3_umi
+  task_name: jy3_umi
+  dataset_path: /dev/shm/cs577-jy3-umi-native.zarr.zip
+  obs_down_sample_steps: 1  # the converted streams are already synchronized at 10 Hz
+  shape_meta:
+    obs:
+      robot0_gripper_width:
+        shape: [4]  # absolute motor angles in radians, ordered by motor ID
+    action:
+      shape: [13]
+  dataset:
+    shape_meta: ${task.shape_meta}
+
+training:
+  resume: true
+  split_batches: true
+
+logging:
+  mode: disabled
+
+checkpoint:
+  topk:
+    k: 0

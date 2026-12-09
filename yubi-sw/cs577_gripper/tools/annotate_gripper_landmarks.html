@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>검지 기준점 표시</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172638; background: #edf1f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1220px; margin: 0 auto; padding: clamp(18px, 4vw, 48px); }
+    h1 { margin: 0 0 12px; font-size: clamp(25px, 4vw, 36px); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    ol { display: grid; gap: 7px; margin: 0; padding-left: 1.4em; line-height: 1.55; }
+    .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 24px 0 18px; }
+    article { min-width: 0; overflow: hidden; background: white; border: 1px solid #cfd8e2; border-radius: 13px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; padding: 13px 15px; }
+    .detail { color: #51647c; font-size: 13px; font-variant-numeric: tabular-nums; }
+    canvas { display: block; width: 100%; background: #253341; cursor: crosshair; }
+    .markers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+    button { font: inherit; cursor: pointer; }
+    .marker { min-width: 0; padding: 9px; background: #f3f6f9; color: #23364c; text-align: left; border: 1px solid #d0d9e3; border-radius: 7px; }
+    .marker[aria-pressed="true"] { border: 1px solid #305985; background: #e7effb; box-shadow: inset 0 0 0 1px #305985; }
+    .dot { display: inline-block; height: 10px; width: 10px; margin-right: 6px; border-radius: 50%; border: 1px solid #263b55; }
+    .coord { display: block; margin: 4px 0 0 16px; font: 12px ui-monospace, monospace; color: #4f6279; }
+    footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    #save { padding: 10px 18px; border: none; border-radius: 7px; color: white; background: #1e4c7b; }
+    #save:disabled { cursor: default; color: #627389; background: #dce4ee; }
+    #status { color: #344c67; overflow-wrap: anywhere; font-size: 14px; }
+    @media (max-width: 760px) { .views { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>검지 기준점 표시</h1>
+    <ol>
+      <li><strong>회색 패드</strong>의 윗변과 손가락 사이 빈 공간을 향하는 <strong>왼쪽 변</strong>이 만나는 모서리를 찍어 주세요.</li>
+      <li>바로 오른쪽의 <strong>검은 하우징</strong>에서 윗변과 <strong>오른쪽 바깥 변</strong>이 만나는 모서리를 찍어 주세요. 로봇 사진에서는 옆을 지나는 케이블과 구분해 주세요.</li>
+    </ol>
+    <section class="views" aria-label="비교 사진" id="views"></section>
+    <footer>
+      <button id="save" type="button" disabled>좌표 저장</button>
+      <span id="status" role="status">사진을 불러오는 중…</span>
+    </footer>
+  </main>
+  <template id="view-template">
+    <article>
+      <div class="bar"><h2></h2><span class="detail"></span></div>
+      <canvas></canvas>
+      <div class="markers"></div>
+    </article>
+  </template>
+  <template id="marker-template">
+    <button class="marker" type="button"><i class="dot"></i><span></span><output class="coord"></output></button>
+  </template>
+  <script type="module">
+    const marks = [
+      { id: 'pad_inner_tip', label: '회색 패드', color: '#4ee4d4' },
+      { id: 'housing_outer_corner', label: '검은 하우징', color: '#ffd06b' },
+    ];
+    const guides = { demo: [[551, 373], [655, 379]], robot: [[555, 366], [655, 362]] };
+    const names = { demo: 'Small Screw 데모 30', robot: 'Franka 기준 사진' };
+    const status = document.querySelector('#status');
+    const save = document.querySelector('#save');
+    const states = {};
+    let crop;
+
+    function refreshStatus() {
+      const count = Object.values(states).reduce((n, view) => n + Object.keys(view.points).length, 0);
+      save.disabled = count !== 4 || Object.values(states).some(view => !view.image.naturalWidth);
+      status.textContent = count === 4 ? '점을 수정하려면 해당 항목을 선택해 다시 찍으세요.' : `${count} / 4점 표시됨`;
+    }
+
+    function render(view) {
+      const [x, y, width, height] = crop;
+      const canvas = view.canvas;
+      const ctx = canvas.getContext('2d');
+      if (view.image.naturalWidth) {
+        ctx.drawImage(view.image, x, y, width, height, 0, 0, canvas.width, canvas.height);
+      }
+      marks.forEach((mark, index) => {
+        const saved = view.points[mark.id];
+        const point = saved || guides[view.id][index];
+        const cx = (point[0] - x + .5) * canvas.width / width;
+        const cy = (point[1] - y + .5) * canvas.height / height;
+        const radius = saved ? 9 : 23;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#101b27';
+        ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = mark.color;
+        if (!saved) ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (saved) {
+          ctx.fillStyle = mark.color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        view.buttons[index].setAttribute('aria-pressed', String(index === view.active));
+        view.buttons[index].querySelector('output').textContent = saved ? `(${saved.join(', ')})` : '사진에서 선택';
+      });
+    }
+
+    function addView(id, source, initial) {
+      const card = document.querySelector('#view-template').content.firstElementChild.cloneNode(true);
+      card.querySelector('h2').textContent = names[id];
+      card.querySelector('.detail').textContent = id === 'demo' ? `프레임 ${source.frame_index}` : '실측 Dynamixel 각도 기준';
+      const view = { id, points: { ...initial }, active: 0, image: new Image(), canvas: card.querySelector('canvas') };
+      states[id] = view;
+      view.canvas.width = 4 * crop[2];
+      view.canvas.height = 4 * crop[3];
+      view.canvas.setAttribute('aria-label', `${names[id]}에서 선택한 기준점 찍기`);
+      view.buttons = marks.map((mark, index) => {
+        const button = document.querySelector('#marker-template').content.firstElementChild.cloneNode(true);
+        button.querySelector('span').textContent = mark.label;
+        button.querySelector('.dot').style.background = mark.color;
+        button.addEventListener('click', () => { view.active = index; render(view); });
+        card.querySelector('.markers').append(button);
+        return button;
+      });
+      view.canvas.addEventListener('click', event => {
+        if (!view.image.naturalWidth) return;
+        const rect = view.canvas.getBoundingClientRect();
+        const offset = (pixel, origin, display, length) => Math.max(0, Math.min(length - 1, Math.floor((pixel - origin) / display * length)));
+        view.points[marks[view.active].id] = [crop[0] + offset(event.clientX, rect.left, rect.width, crop[2]),
+          crop[1] + offset(event.clientY, rect.top, rect.height, crop[3])];
+        const next = marks.findIndex(mark => !view.points[mark.id]);
+        if (next >= 0) view.active = next;
+        render(view);
+        refreshStatus();
+      });
+      view.image.onload = () => { render(view); refreshStatus(); };
+      view.image.onerror = () => { status.textContent = `${names[id]}을 불러올 수 없습니다.`; };
+      view.image.src = `/${id}.jpg`;
+      document.querySelector('#views').append(card);
+    }
+
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      try {
+        const points = Object.fromEntries(Object.entries(states).map(([id, view]) => [id, view.points]));
+        const response = await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(points) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        status.textContent = `저장 완료 · ${result.path}`;
+      } catch (error) {
+        status.textContent = `저장 실패 · ${error.message}`;
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    try {
+      const response = await fetch('/api/config');
+      if (!response.ok) throw new Error(String(response.status));
+      const config = await response.json();
+      crop = config.crop;
+      for (const [id, source] of Object.entries(config.sources)) addView(id, source, config.landmarks_px?.[id]);
+    } catch (error) {
+      status.textContent = `기준 사진 설정을 불러오지 못했습니다 · ${error.message}`;
+    }
+  </script>
+</body>
+</html>

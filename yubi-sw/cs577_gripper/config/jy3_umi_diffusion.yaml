@@ -1,0 +1,19 @@
+dataset:
+  repo_id: local/cs577-jy3-umi
+  root: /dev/shm/cs577-jy3-umi
+  video_backend: pyav
+policy:
+  type: diffusion
+  device: cuda
+  n_obs_steps: 2
+  horizon: 16
+  n_action_steps: 8
+  down_dims: [128, 256, 512]
+  do_mask_loss_for_padding: true
+  push_to_hub: false
+num_workers: 4
+batch_size: 8
+steps: 10000
+save_freq: 2500
+eval_freq: 0
+output_dir: /dev/shm/cs577-jy3-umi-dp

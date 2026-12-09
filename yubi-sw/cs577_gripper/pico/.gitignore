@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
+/Builds/
+/MemoryCaptures/
+/*.csproj
+/*.sln
+!/Packages/manifest.json
+!/Packages/packages-lock.json
+/Packages/com.unity.xr.openxr.picoxr/

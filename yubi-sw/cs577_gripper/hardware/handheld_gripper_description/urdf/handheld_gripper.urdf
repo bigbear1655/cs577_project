@@ -1,0 +1,339 @@
+<?xml version="1.0"?>
+<!-- Handheld parallel gripper (data-collection device), re-generated 2026-12-01 from Inventor: 평행 그리퍼_핸드헬드_최종/핸드헬드_최종_어셈블리_손잡이반전_VR클램프.iam
+     (assembly as saved 2026-12-01 21:15: new PICO clamp position, body/handle/GoPro updates; link frames and joints unchanged from 11/11;
+      right gimbal yoke+plate rotated back 0.92 deg about its yaw axis to the symmetric zero, as in the 11/11 URDF)
+     base_link = Inventor assembly frame: +X forward (finger direction). The device is HELD with CAD +Y DOWN (handle flipped 11-11):
+     in use up = -Y, operator left = +Z (thumb, L_*), operator right = -Z (index, R_*); metres.
+     handheld_root = REP-103 frame of the in-use pose (x forward, y left, z up).
+     vr_controller = frame of the user STL Pico4uController.stl (PICO 4 Ultra controller), fixed in the form-fit clamp.
+     Encoders (14400 counts/rev = 3600 per 90 deg) sit on module-1 16T pinions (pitch radius 8 mm):
+       1 grasp (Teensy 20/21) -> joint "grasp", 2 vertical (2/3) -> "vertical", 3 (0/1, +Z pinion) -> "L_tip" (thumb), 4 (22/23, -Z) -> "R_tip" (index)
+       joint [m] = counts * 2*pi/14400 * 0.008 (sign set by calibration). Gimbal yaw/pitch are passive (no encoder).
+     Other *_R / *_hand_y / *_rot joints are <mimic> joints. -->
+<robot name="handheld_gripper">
+  <material name="base_link_printed"><color rgba="0.62 0.64 0.67 1"/></material>
+  <material name="handle"><color rgba="0.32 0.35 0.4 1"/></material>
+  <material name="metal"><color rgba="0.74 0.76 0.79 1"/></material>
+  <material name="motor"><color rgba="0.16 0.16 0.18 1"/></material>
+  <material name="gopro"><color rgba="0.1 0.1 0.11 1"/></material>
+  <material name="grasp_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="vertical_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="L_grasp_rack_printed"><color rgba="0.23 0.48 0.85 1"/></material>
+  <material name="R_grasp_rack_printed"><color rgba="0.23 0.48 0.85 1"/></material>
+  <material name="L_vertical_rack_printed"><color rgba="0.18 0.66 0.55 1"/></material>
+  <material name="R_vertical_rack_printed"><color rgba="0.18 0.66 0.55 1"/></material>
+  <material name="L_hand_printed"><color rgba="0.55 0.42 0.82 1"/></material>
+  <material name="R_hand_printed"><color rgba="0.55 0.42 0.82 1"/></material>
+  <material name="L_tip_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="R_tip_pinion_printed"><color rgba="0.85 0.68 0.25 1"/></material>
+  <material name="L_tip_printed"><color rgba="0.93 0.55 0.22 1"/></material>
+  <material name="R_tip_printed"><color rgba="0.93 0.55 0.22 1"/></material>
+  <material name="L_yoke_printed"><color rgba="0.95 0.78 0.3 1"/></material>
+  <material name="R_yoke_printed"><color rgba="0.95 0.78 0.3 1"/></material>
+  <material name="L_plate_printed"><color rgba="0.86 0.33 0.33 1"/></material>
+  <material name="R_plate_printed"><color rgba="0.86 0.33 0.33 1"/></material>
+  <material name="controller"><color rgba="0.9 0.91 0.93 0.45"/></material>
+  <link name="handheld_root"/>
+  <joint name="root_to_device" type="fixed"><parent link="handheld_root"/><child link="base_link"/><origin xyz="0 0 0" rpy="-1.5707963 0 0"/></joint>
+  <link name="base_link">
+    <!-- CAM_GoPro_mount_MIR:1, HH_PICO4U_clamp_A:2, HH_PICO4U_clamp_B:2, HH_grip_adjustable:1, HH_handle_bracket_MIR:1, REF_GoPro_HERO10_dummy:2, XC-430_idle:4, back_encoder_holder:1, base_handheld:1, block:5, block:6, block:7, block:8, block_long:1, block_long:2, block_long:3, block_long:4, slider:1 -->
+    <inertial><origin xyz="-0.033876 0.030011 0.093181" rpy="0 0 0"/><mass value="0.48205"/>
+      <inertia ixx="2.3312e-03" ixy="3.3374e-04" ixz="1.6268e-04" iyy="8.3929e-04" iyz="-4.1736e-04" izz="1.9176e-03"/></inertial>
+    <visual name="base_link__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__printed.stl"/></geometry><material name="base_link_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__printed.stl"/></geometry></collision>
+    <visual name="base_link__handle"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__handle.stl"/></geometry><material name="handle"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__handle.stl"/></geometry></collision>
+    <visual name="base_link__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__metal.stl"/></geometry></collision>
+    <visual name="base_link__motor"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__motor.stl"/></geometry><material name="motor"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/base_link__motor.stl"/></geometry></collision>
+  </link>
+  <link name="grasp_pinion">
+    <!-- 기어_평행잡기_MIR:1 -->
+    <inertial><origin xyz="0.000675 0 0" rpy="0 0 0"/><mass value="0.00133"/>
+      <inertia ixx="3.0646e-08" ixy="-1.2906e-13" ixz="1.5667e-13" iyy="7.0622e-08" iyz="-2.6839e-14" izz="7.0622e-08"/></inertial>
+    <visual name="grasp_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/grasp_pinion__printed.stl"/></geometry><material name="grasp_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/grasp_pinion__printed.stl"/></geometry></collision>
+  </link>
+  <link name="vertical_pinion">
+    <!-- 기어_수직이동_1:1 -->
+    <inertial><origin xyz="-0.00813 0 -0.000001" rpy="0 0 0"/><mass value="0.00196"/>
+      <inertia ixx="3.6039e-08" ixy="-2.2702e-12" ixz="1.5519e-11" iyy="3.3618e-07" iyz="1.8576e-12" izz="3.3617e-07"/></inertial>
+    <visual name="vertical_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/vertical_pinion__printed.stl"/></geometry><material name="vertical_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/vertical_pinion__printed.stl"/></geometry></collision>
+  </link>
+  <link name="L_grasp_rack">
+    <!-- gripfinger_long:1, rail:3, rail_100:1 -->
+    <inertial><origin xyz="0.000917 0.009364 0.017816" rpy="0 0 0"/><mass value="0.03320"/>
+      <inertia ixx="5.1952e-05" ixy="1.3892e-06" ixz="-5.2871e-06" iyy="4.6672e-05" iyz="6.3730e-06" izz="7.8685e-06"/></inertial>
+    <visual name="L_grasp_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_grasp_rack__printed.stl"/></geometry><material name="L_grasp_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_grasp_rack__printed.stl"/></geometry></collision>
+    <visual name="L_grasp_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_grasp_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_grasp_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_grasp_rack">
+    <!-- gripfinger_long:2, rail:4, rail_100:2 -->
+    <inertial><origin xyz="0.000918 -0.009371 -0.017824" rpy="0 0 0"/><mass value="0.03320"/>
+      <inertia ixx="5.1952e-05" ixy="-1.3927e-06" ixz="5.2996e-06" iyy="4.6678e-05" iyz="6.3730e-06" izz="7.8744e-06"/></inertial>
+    <visual name="R_grasp_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_grasp_rack__printed.stl"/></geometry><material name="R_grasp_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_grasp_rack__printed.stl"/></geometry></collision>
+    <visual name="R_grasp_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_grasp_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_grasp_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_vertical_rack">
+    <!-- rail:2, rail:6, rollfinger_MIR_small_2:1 -->
+    <inertial><origin xyz="0.000218 0.000001 -0.011444" rpy="0 0 0"/><mass value="0.02831"/>
+      <inertia ixx="1.4091e-05" ixy="1.1084e-11" ixz="-1.8897e-06" iyy="9.4163e-06" iyz="-2.9746e-10" izz="7.8717e-06"/></inertial>
+    <visual name="L_vertical_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_vertical_rack__printed.stl"/></geometry><material name="L_vertical_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_vertical_rack__printed.stl"/></geometry></collision>
+    <visual name="L_vertical_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_vertical_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_vertical_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_vertical_rack">
+    <!-- rail:1, rail:5, rollfinger_MIR_small:1 -->
+    <inertial><origin xyz="0.000232 0.000002 0.011265" rpy="0 0 0"/><mass value="0.02843"/>
+      <inertia ixx="1.4053e-05" ixy="-1.1286e-11" ixz="1.8434e-06" iyy="9.3152e-06" iyz="-3.0086e-10" izz="7.9473e-06"/></inertial>
+    <visual name="R_vertical_rack__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_vertical_rack__printed.stl"/></geometry><material name="R_vertical_rack_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_vertical_rack__printed.stl"/></geometry></collision>
+    <visual name="R_vertical_rack__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_vertical_rack__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_vertical_rack__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_hand">
+    <!-- block:2, block:3, encoder_pip:2, gripper_hand_small:1, rail_35:1 -->
+    <inertial><origin xyz="-0.003169 -0.001771 -0.001802" rpy="0 0 0"/><mass value="0.03979"/>
+      <inertia ixx="9.3465e-06" ixy="3.5361e-07" ixz="4.2007e-06" iyy="2.3997e-05" iyz="-2.4365e-07" izz="2.0423e-05"/></inertial>
+    <visual name="L_hand__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_hand__printed.stl"/></geometry><material name="L_hand_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_hand__printed.stl"/></geometry></collision>
+    <visual name="L_hand__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_hand__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_hand__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_hand">
+    <!-- block:1, block:4, encoder_pip:1, gripper_hand_small_MIR:1, rail_35:2 -->
+    <inertial><origin xyz="-0.003175 -0.001771 0.001794" rpy="0 0 0"/><mass value="0.03979"/>
+      <inertia ixx="9.3465e-06" ixy="3.5361e-07" ixz="-4.2007e-06" iyy="2.3997e-05" iyz="2.4365e-07" izz="2.0423e-05"/></inertial>
+    <visual name="R_hand__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_hand__printed.stl"/></geometry><material name="R_hand_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_hand__printed.stl"/></geometry></collision>
+    <visual name="R_hand__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_hand__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_hand__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_tip_pinion">
+    <!-- gear_MIR:1 -->
+    <inertial><origin xyz="0 0 -0.00168" rpy="0 0 0"/><mass value="0.00111"/>
+      <inertia ixx="2.7821e-08" ixy="-1.0530e-14" ixz="1.1994e-15" iyy="2.7821e-08" iyz="-3.1788e-15" izz="3.1321e-08"/></inertial>
+    <visual name="L_tip_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip_pinion__printed.stl"/></geometry><material name="L_tip_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip_pinion__printed.stl"/></geometry></collision>
+  </link>
+  <link name="R_tip_pinion">
+    <!-- gear:2 -->
+    <inertial><origin xyz="0 0 0.001681" rpy="0 0 0"/><mass value="0.00111"/>
+      <inertia ixx="2.7851e-08" ixy="-7.3149e-16" ixz="-1.7057e-15" iyy="2.7851e-08" iyz="-2.9361e-15" izz="3.1375e-08"/></inertial>
+    <visual name="R_tip_pinion__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip_pinion__printed.stl"/></geometry><material name="R_tip_pinion_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip_pinion__printed.stl"/></geometry></collision>
+  </link>
+  <link name="L_tip">
+    <!-- block:9, finger_tip_small:1 -->
+    <inertial><origin xyz="0.025189 -0.037775 0.002277" rpy="0 0 0"/><mass value="0.02477"/>
+      <inertia ixx="8.9236e-06" ixy="9.2036e-07" ixz="-7.3083e-07" iyy="8.9320e-06" iyz="3.9681e-07" izz="1.6610e-05"/></inertial>
+    <visual name="L_tip__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip__printed.stl"/></geometry><material name="L_tip_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip__printed.stl"/></geometry></collision>
+    <visual name="L_tip__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_tip__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_tip">
+    <!-- block:10, finger_tip_small_MIR:1 -->
+    <inertial><origin xyz="0.025189 -0.037775 -0.002276" rpy="0 0 0"/><mass value="0.02477"/>
+      <inertia ixx="8.9236e-06" ixy="9.2036e-07" ixz="7.3083e-07" iyy="8.9319e-06" iyz="-3.9681e-07" izz="1.6610e-05"/></inertial>
+    <visual name="R_tip__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip__printed.stl"/></geometry><material name="R_tip_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip__printed.stl"/></geometry></collision>
+    <visual name="R_tip__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_tip__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_yoke">
+    <!-- HH_bearing_sleeve_yaw_bot_L, HH_bearing_sleeve_yaw_top_L, HH_gimbal_yoke_thumb_L, REF_M3x40_bolt_yaw_L, REF_bearing_yaw_bot_L, REF_bearing_yaw_top_L -->
+    <inertial><origin xyz="0 0.00198 0.000668" rpy="0 0 0"/><mass value="0.00630"/>
+      <inertia ixx="9.6844e-07" ixy="7.2074e-12" ixz="-8.0712e-12" iyy="7.1997e-08" iyz="9.5145e-09" izz="9.5106e-07"/></inertial>
+    <visual name="L_yoke__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_yoke__printed.stl"/></geometry><material name="L_yoke_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_yoke__printed.stl"/></geometry></collision>
+    <visual name="L_yoke__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_yoke__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_yoke__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_yoke">
+    <!-- HH_bearing_sleeve_yaw_bot_U, HH_bearing_sleeve_yaw_top_U, HH_gimbal_yoke_index_U, REF_M3x40_bolt_yaw_U, REF_bearing_yaw_bot_U, REF_bearing_yaw_top_U -->
+    <inertial><origin xyz="-0.000002 0.00198 -0.000672" rpy="0 0 0"/><mass value="0.00630"/>
+      <inertia ixx="9.6846e-07" ixy="-1.1764e-11" ixz="7.1096e-11" iyy="7.2011e-08" iyz="-9.5153e-09" izz="9.5106e-07"/></inertial>
+    <visual name="R_yoke__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_yoke__printed.stl"/></geometry><material name="R_yoke_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_yoke__printed.stl"/></geometry></collision>
+    <visual name="R_yoke__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_yoke__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_yoke__metal.stl"/></geometry></collision>
+  </link>
+  <link name="L_plate">
+    <!-- HH_bearing_sleeve_pitch_L, HH_finger_fabric_plate_thumb_L, REF_M3x16_bolt_pitch_L, REF_bearing_pitch_in_L, REF_bearing_pitch_out_L -->
+    <inertial><origin xyz="-0.006995 0.001541 0.012046" rpy="0 0 0"/><mass value="0.00513"/>
+      <inertia ixx="2.1207e-07" ixy="1.2304e-07" ixz="-9.6005e-08" iyy="6.9397e-07" iyz="3.0934e-08" izz="6.9845e-07"/></inertial>
+    <visual name="L_plate__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_plate__printed.stl"/></geometry><material name="L_plate_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_plate__printed.stl"/></geometry></collision>
+    <visual name="L_plate__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_plate__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/L_plate__metal.stl"/></geometry></collision>
+  </link>
+  <link name="R_plate">
+    <!-- HH_bearing_sleeve_pitch_U, HH_finger_fabric_plate_index_U, REF_M3x16_bolt_pitch_U, REF_bearing_pitch_in_U, REF_bearing_pitch_out_U -->
+    <inertial><origin xyz="-0.005466 0.001626 -0.011949" rpy="0 0 0"/><mass value="0.00493"/>
+      <inertia ixx="1.9782e-07" ixy="1.0454e-07" ixz="8.4166e-08" iyy="5.0760e-07" iyz="-3.2007e-08" izz="4.8933e-07"/></inertial>
+    <visual name="R_plate__printed"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_plate__printed.stl"/></geometry><material name="R_plate_printed"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_plate__printed.stl"/></geometry></collision>
+    <visual name="R_plate__metal"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_plate__metal.stl"/></geometry><material name="metal"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/R_plate__metal.stl"/></geometry></collision>
+  </link>
+  <link name="vr_controller">
+    <!-- REF_PICO4U_controller_STL:1 -->
+    <inertial><origin xyz="-0.001564 0.002312 0.000108" rpy="0 0 0"/><mass value="0.15000"/>
+      <inertia ixx="1.8138e-04" ixy="2.6929e-05" ixz="-7.1166e-07" iyy="4.6364e-05" iyz="6.1999e-07" izz="1.9528e-04"/></inertial>
+    <visual name="vr_controller__controller"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://handheld_gripper_description/meshes/vr_controller__controller.stl"/></geometry><material name="controller"/></visual>
+  </link>
+  <!-- ENCODER 1 (Teensy 20/21). Parallel grasp: closing per finger (m), + = fingers close. Thumb (+Z, left) rack moves -Z. -->
+  <joint name="grasp" type="prismatic">
+    <parent link="base_link"/><child link="L_grasp_rack"/>
+    <origin xyz="-0.00986 0.03761 0.07437" rpy="0 0 0"/><axis xyz="0 0 -1"/>
+    <limit lower="-0.04000" upper="0.00200" effort="20" velocity="2"/>
+  </joint>
+  <!-- index (-Z, right) rack, mirror of grasp -->
+  <joint name="grasp_R" type="prismatic">
+    <parent link="base_link"/><child link="R_grasp_rack"/>
+    <origin xyz="-0.00985 0.03706 0.10737" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-0.04000" upper="0.00200" effort="20" velocity="2"/>
+    <mimic joint="grasp" multiplier="1" offset="0"/>
+  </joint>
+  <!-- ENCODER 2 (Teensy 2/3). Vertical pinion: + = thumb side (+Z) moves -Y = UP in use, index side down (finger-pair roll), metres. -->
+  <joint name="vertical" type="prismatic">
+    <parent link="base_link"/><child link="L_vertical_rack"/>
+    <origin xyz="0.01004 0.03733 0.12712" rpy="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+  </joint>
+  <!-- index vertical rack -->
+  <joint name="vertical_R" type="prismatic">
+    <parent link="base_link"/><child link="R_vertical_rack"/>
+    <origin xyz="0.01005 0.03733 0.05462" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <!-- thumb hand follows the vertical rack -->
+  <joint name="L_hand_y" type="prismatic">
+    <parent link="L_grasp_rack"/><child link="L_hand"/>
+    <origin xyz="0.04432 0.00072 0.041" rpy="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <!-- index hand follows the vertical rack -->
+  <joint name="R_hand_y" type="prismatic">
+    <parent link="R_grasp_rack"/><child link="R_hand"/>
+    <origin xyz="0.04435 0.00127 -0.041" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.01400" upper="0.01600" effort="20" velocity="2"/>
+    <mimic joint="vertical" multiplier="1" offset="0"/>
+  </joint>
+  <!-- ENCODER 3 (Teensy 0/1, +Z pinion) = left = thumb since the 11-11 flip: fingertip forward/back along +X, metres. -->
+  <joint name="L_tip" type="prismatic">
+    <parent link="L_hand"/><child link="L_tip"/>
+    <origin xyz="-0.0069417 0.0450515 -0.0176165" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-0.01500" upper="0.03000" effort="20" velocity="2"/>
+  </joint>
+  <!-- ENCODER 4 (Teensy 22/23, -Z pinion) = right = index since the 11-11 flip: fingertip forward/back along +X, metres. -->
+  <joint name="R_tip" type="prismatic">
+    <parent link="R_hand"/><child link="R_tip"/>
+    <origin xyz="-0.0069817 0.0450515 0.0176085" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-0.01500" upper="0.03000" effort="20" velocity="2"/>
+  </joint>
+  <!-- passive gimbal yaw (no encoder), + = toward the index finger -->
+  <joint name="L_yaw" type="revolute">
+    <parent link="L_tip"/><child link="L_yoke"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.57080" upper="0.78540" effort="20" velocity="2"/>
+  </joint>
+  <!-- passive gimbal yaw (no encoder), + = toward the thumb -->
+  <joint name="R_yaw" type="revolute">
+    <parent link="R_tip"/><child link="R_yoke"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="-1.57080" upper="0.78540" effort="20" velocity="2"/>
+  </joint>
+  <!-- passive gimbal pitch (no encoder), + = fingertip up (in use) -->
+  <joint name="L_pitch" type="revolute">
+    <parent link="L_yoke"/><child link="L_plate"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/><axis xyz="0 0 -1"/>
+    <limit lower="-0.78540" upper="0.61087" effort="20" velocity="2"/>
+  </joint>
+  <!-- passive gimbal pitch (no encoder), + = fingertip up (in use) -->
+  <joint name="R_pitch" type="revolute">
+    <parent link="R_yoke"/><child link="R_plate"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/><axis xyz="0 0 -1"/>
+    <limit lower="-0.78540" upper="0.61087" effort="20" velocity="2"/>
+  </joint>
+  <!-- PICO 4 Ultra controller held by the form-fit clamp HH_PICO4U_clamp_A/B; child frame = Pico4uController.stl frame -->
+  <joint name="vr_controller_mount" type="fixed">
+    <parent link="base_link"/><child link="vr_controller"/>
+    <origin xyz="-0.064951 0.026713 0.199223" rpy="0 -1.570796 0"/>
+  </joint>
+  <!-- pinion turns with grasp (visual) -->
+  <joint name="grasp_pinion_rot" type="continuous">
+    <parent link="base_link"/><child link="grasp_pinion"/>
+    <origin xyz="-0.0164475 0.0373315 0.114116" rpy="0 0 0"/><axis xyz="-1 0 0"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="grasp" multiplier="125" offset="0"/>
+  </joint>
+  <!-- pinion turns with vertical (visual) -->
+  <joint name="vertical_pinion_rot" type="continuous">
+    <parent link="base_link"/><child link="vertical_pinion"/>
+    <origin xyz="0.0080525 0.0373315 0.090616" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="vertical" multiplier="125" offset="0"/>
+  </joint>
+  <!-- pinion turns with L_tip (visual) -->
+  <joint name="L_tip_pinion_rot" type="continuous">
+    <parent link="L_hand"/><child link="L_tip_pinion"/>
+    <origin xyz="0.0230263 -0.0009985 -0.000254" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="L_tip" multiplier="-125" offset="0"/>
+  </joint>
+  <!-- pinion turns with R_tip (visual) -->
+  <joint name="R_tip_pinion_rot" type="continuous">
+    <parent link="R_hand"/><child link="R_tip_pinion"/>
+    <origin xyz="0.0230205 -0.0009985 0.002071" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit effort="20" velocity="200"/>
+    <mimic joint="R_tip" multiplier="-125" offset="0"/>
+  </joint>
+  <!-- HERO9 Black as installed: lens on the PICO-controller side. The visual uses a left/right reflection
+       of the existing HERO10 CAD dummy to represent this layout. The source STL already pitches down 13 deg,
+       so remove that pitch about the mount hinge before applying the recorded 15 deg downward mount angle. -->
+  <link name="gopro_link">
+    <visual name="base_link__gopro"><origin xyz="0.02553204 -0.00005487 0" rpy="0 0 -0.22689282"/><geometry><mesh filename="package://handheld_gripper_description/meshes/gopro_hero9_layout.stl"/></geometry><material name="gopro"/></visual>
+  </link>
+  <joint name="gopro_mount" type="fixed">
+    <parent link="base_link"/><child link="gopro_link"/>
+    <origin xyz="-0.02489 -0.00569 0" rpy="0 0 0.261799"/>
+  </joint>
+  <!-- ROS optical axes: +Z forward along the lens axis, +X image right, +Y image down.
+       Nominal origin from the reflected lens face centre, retaining the prior estimated depth behind that face.
+       This is a CAD estimate of the installed HERO9 pose. Intrinsics: config/gopro_intrinsics.yaml. -->
+  <link name="gopro_optical_frame"/>
+  <joint name="gopro_optical" type="fixed">
+    <parent link="gopro_link"/><child link="gopro_optical_frame"/>
+    <origin xyz="0.01849096 -0.04265599 0.09071205" rpy="0 1.570796 0"/>
+  </joint>
+  <!-- TCP: midpoint between the two fingertip front-face centres at the zero joint pose, fixed to the body.
+       Axes follow the REP-103 root (x forward along the fingers, y left = finger opening axis, z up), identical
+       on the handheld and robot grippers so policy actions expressed in tcp transfer between them.
+       L/R fingertip front-face centres at the zero pose: (94.5, 103.8, -37.4) and (94.5, 78.0, -37.4) mm. -->
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="handheld_root"/><child link="tcp"/>
+    <origin xyz="0.0945 0.0909 -0.0374" rpy="0 0 0"/>
+  </joint>
+  <!-- PICO pose frame: what PicoPoseSender reads (PICO4UltraController devicePosition/deviceRotation = OpenXR grip pose),
+       found by registering vr_controller__controller.stl onto the official PICO 4U controller model of the PICO OpenXR Unity
+       SDK (rendered under the tracked pose with no offset). Fit: 0.8 mm mean surface distance. tools/pico_grip_alignment.py
+       reproduces it; grip_from_vr_controller (bridge parameter) is the inverse of this joint. Rotation is 86 deg, so the
+       identity default is far off. Axes in ROS terms: x forward (index finger direction), z up, origin where handle meets head. -->
+  <link name="pico_grip"/>
+  <joint name="pico_grip_pose" type="fixed">
+    <parent link="vr_controller"/><child link="pico_grip"/>
+    <origin xyz="0.003808 -0.001749 0.00475" rpy="0.118014 0.363464 -1.443873"/>
+  </joint>
+</robot>

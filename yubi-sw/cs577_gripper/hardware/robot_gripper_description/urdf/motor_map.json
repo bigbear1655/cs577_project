@@ -1,0 +1,117 @@
+{
+ "generated": "2026-11-11",
+ "source": "평행 그리퍼_최종파일/평행그리퍼어셈블리_최종.iam (read-only)",
+ "pinion_pitch_radius_m": 0.008,
+ "zero_pose": "same mechanical zero as handheld_gripper.urdf (asm re-posed: grasp dz L +2.89 / R -3.58 mm, vertical dy L +5.88 / R +6.66 mm, tip dx L -9.73 / R -0.22 mm)",
+ "sign_convention": "Dynamixel: position value increases = CCW seen from the horn face (Drive Mode normal). sign = +1 if a + joint move turns the horn CCW",
+ "check_on_hardware": "Geometry (CAD) and the user's CW/CCW table disagree for ID1, ID3, ID4. Jog each motor by +100 ticks (CCW) and note the motion; then use the matching sign. Geometry predicts: ID1 +ticks = open, ID2 +ticks = left(-Z) finger up, ID3 +ticks = left tip forward, ID4 +ticks = right tip back.",
+ "motors": [
+  {
+   "id": 1,
+   "joint": "grasp",
+   "urdf_motor_joint": "motor1_grasp",
+   "dynamixel": "XC-430_idle:2",
+   "horn_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "rad_per_m": -125.0,
+   "ticks_per_mm": -81.487,
+   "sign_from_geometry": -1,
+   "sign_from_user_table": 1,
+   "user_table": "CW = 열림 -> 닫힘(+) = CCW",
+   "agree": false
+  },
+  {
+   "id": 2,
+   "joint": "vertical",
+   "urdf_motor_joint": "motor2_vertical",
+   "dynamixel": "XC-430_idle:1",
+   "horn_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "rad_per_m": 125.0,
+   "ticks_per_mm": 81.487,
+   "sign_from_geometry": 1,
+   "sign_from_user_table": 1,
+   "user_table": "CW = 오른쪽 올림 -> 왼쪽 올림(+) = CCW",
+   "agree": true
+  },
+  {
+   "id": 3,
+   "joint": "L_tip",
+   "urdf_motor_joint": "motor3_left_tip",
+   "dynamixel": "XL,XC-330:3",
+   "horn_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rad_per_m": 125.0,
+   "ticks_per_mm": 81.487,
+   "sign_from_geometry": 1,
+   "sign_from_user_table": -1,
+   "user_table": "CW = 내밀기(+)",
+   "agree": false
+  },
+  {
+   "id": 4,
+   "joint": "R_tip",
+   "urdf_motor_joint": "motor4_right_tip",
+   "dynamixel": "XL,XC-330:1",
+   "horn_axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "rad_per_m": -125.0,
+   "ticks_per_mm": -81.487,
+   "sign_from_geometry": -1,
+   "sign_from_user_table": 1,
+   "user_table": "CCW = 내밀기(+)",
+   "agree": false
+  }
+ ],
+ "note": "motor angle [rad, CCW+] = rad_per_m * joint [m] (+ calibration offset); joint = handheld joint value for teleoperation",
+ "limits": {
+  "grasp": [
+   -0.04,
+   0.002
+  ],
+  "vertical": [
+   -0.014,
+   0.016
+  ],
+  "tip": [
+   -0.015,
+   0.03
+  ],
+  "yaw": [
+   -1.5707963267948966,
+   0.7853981633974483
+  ],
+  "pitch": [
+   -0.7853981633974483,
+   0.6108652381980153
+  ]
+ },
+ "masses_g": {
+  "base_link": 222.9,
+  "grasp_pinion": 3.6,
+  "vertical_pinion": 4.8,
+  "L_grasp_rack": 33.2,
+  "R_grasp_rack": 33.2,
+  "L_vertical_rack": 28.4,
+  "R_vertical_rack": 28.3,
+  "L_hand": 54.5,
+  "R_hand": 54.5,
+  "L_tip_pinion": 1.7,
+  "R_tip_pinion": 1.7,
+  "L_tip": 19.7,
+  "R_tip": 19.7
+ },
+ "printed_density_g_cm3": 0.747
+}
